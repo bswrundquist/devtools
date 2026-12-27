@@ -1,101 +1,68 @@
 # devtools
 
-Version-controlled Claude Code config: skills, agents, and starter `CLAUDE.md`
-files, plus a tiny installer that copies them into `~/.claude`.
-
-## Layout
-
-```
-skills/             one directory per skill, each with a SKILL.md
-  SKILLS_GUIDE.md   how skills work and how to invoke them
-agents/             custom subagent definitions (one .md per agent)
-templates/
-  user/CLAUDE.md    ~/.claude/CLAUDE.md starter (installed only if missing)
-  project/CLAUDE.md starter for a project's .claude/CLAUDE.md (copied manually)
-src/devtools/       the installer (stdlib-only Python)
-```
+One versioned skill library for Codex and Claude Code. The default installation links eight general skills and 18 explicit shortcuts into both clients. Another 27 skills are available for individual projects. See the [skill guide](skills/SKILLS_GUIDE.md) for names and examples.
 
 ## Install
 
-Straight from the repo with [uv](https://docs.astral.sh/uv/):
+Use Python 3.10 or later, a filesystem with symlinks and [uv](https://docs.astral.sh/uv/). From this checkout, preview before installing.
 
-```bash
-uvx --from git+ssh://git@github.com/bswrundquist/devtools devtools
+```sh
+uv run devtools --home "$HOME" --dry-run
+uv run devtools --home "$HOME"
 ```
 
-Or from a local checkout:
+From GitHub, use the packaged CLI.
 
-```bash
-uv run devtools
+```sh
+uvx --refresh --from git+ssh://git@github.com/bswrundquist/devtools devtools --home "$HOME" --dry-run
 ```
 
-(Not `uvx --from .` — uvx caches the built tool by name and version, so it
-can silently run a stale build after you edit skills. `uv run` always uses
-the working tree.)
+Omit `--dry-run` to apply. To try an isolated installation, replace `"$HOME"` with a disposable directory. An explicit `--home` takes priority over `CLAUDE_DIR`. Without either, the CLI uses your home.
 
-Options:
+| Location | Effect |
+| --- | --- |
+| `~/agents/skills` | Shared copies of all active skill folders, their references, the guide and [profiles](skills/profiles.json). |
+| `~/.agents/skills` | Codex links to global and manual skills. The manual skills carry an [explicit invocation policy](https://learn.chatgpt.com/docs/build-skills). |
+| `~/.claude/skills` | Claude links to the same set. Synced skills stay in Claude. |
+| `~/.claude/settings.json` | Adds missing manual entries to [skillOverrides](https://code.claude.com/docs/en/skills) as `user-invocable-only`. Keeps existing overrides and unrelated settings. |
+| `~/.claude/agents` | Copies the five agent definitions. |
+| `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md` | Starter guidance, including a preference for descriptive project names. Existing instruction files stay untouched. |
 
-```bash
-devtools --dry-run   # preview without writing
-devtools --force     # also overwrite files that differ from the shipped version
-devtools --dest DIR  # install somewhere other than ~/.claude ($CLAUDE_DIR works too)
+The installer reports differing regular files. Review them before using `--force` to refresh the installed copies. That option preserves existing instruction files, Claude overrides and unrelated skills. No command prunes retired files or replaces an existing link with a different destination.
+
+`--dest DIR` or `CLAUDE_DIR` retains a standalone Claude-only installation. It copies the 26 personal skills directly into `DIR/skills` and installs the Claude settings, agents and starter there. Project links use the shared installation.
+
+## Migration from the old Claude-only layout
+
+1. Run a dry run in a temporary home to see the new files. Back up the current indexes, settings, instructions and any edited skills outside the discovery folders.
+2. If `~/.agents/skills` is a blanket symlink, inspect it with `readlink`. Move the **link itself** aside without a trailing slash. Leave its target intact.
+3. Compare the old personal copies with the repository. Move the old managed folders, including retired variants and any duplicates under `~/.codex/skills`, to the backup. Keep unrelated personal entries, provider-managed files and Claude's `synced` directory in place.
+4. Install the shared library. Review any skipped files or explicit override conflicts. If desired, merge the [project naming preference](templates/user/AGENTS.md) into existing instructions by hand.
+5. Open fresh sessions and check the picker. Try `$plan-before-action` or `/plan-before-action`, and a quick review with `$diff-review --quick` or `/diff-review --quick`.
+
+To roll back, remove only the links installed by this version after confirming their destinations, restore the saved folders and merge back the previous settings. Keep later edits and unrelated files. Do not point the entire Codex index at Claude's directory.
+
+## Project skills
+
+Enable individual skills in an existing workspace after installing the shared library.
+
+```sh
+uv run devtools --project /path/to/project --skill pytest-write --skill uv-setup
 ```
 
-What it does:
+This creates links under the project's `.agents/skills` and `.claude/skills`. It leaves home settings alone. Keep machine-specific links local. For example, add `/.agents/skills/pytest-write` and `/.claude/skills/pytest-write` to that checkout's `.git/info/exclude`. To detach a skill, inspect the links with `readlink` and unlink only the two entries you created. See [the project template](templates/project/CLAUDE.md) for optional repository guidance.
 
-- **skills/ and agents/** — new files are added. Files already in `~/.claude`
-  are *never* overwritten by default: if yours differs from the shipped
-  version (you edited it, or you wrote your own with the same name), it is
-  reported and left alone. Pass `--force` to take the repo's version.
-- **CLAUDE.md** — installed only if you don't already have one. Your existing
-  `~/.claude/CLAUDE.md` is never overwritten.
-- Nothing in `~/.claude` is ever deleted. If you remove a skill from this
-  repo, delete it from `~/.claude/skills` by hand.
+## Maintain the library
 
-## Updating this repo from your live config
+Edit the tracked files under `skills/`. For changes made in the installed library, compare and copy back only the intended files. Avoid bulk imports from a live client, which may include private or vendor-managed material.
 
-`~/.claude` is where skills actually get edited and battle-tested. To pull the
-live state back into the repo:
+- Add a folder with a matching `name` and a focused `description` in `SKILL.md`. Keep long examples in `references/`.
+- Put the name in exactly one group in `skills/profiles.json` and update the guide. Manual skills also need `agents/openai.yaml` with `policy.allow_implicit_invocation: false`.
+- When changing a profile, remove stale links and review old Claude overrides explicitly. Moving a file to `archive/` excludes it from new installations. Existing installations keep their copies until migrated.
+- Run the tests, build the wheel and repeat a dry run.
 
-```bash
-rsync -a --exclude .DS_Store ~/.claude/skills/ skills/
-rsync -a --exclude .DS_Store ~/.claude/agents/ agents/
-git diff   # review, then commit
+```sh
+uv run python -m unittest discover -s tests
+uv build --wheel
+uv run devtools --home "$HOME" --dry-run
 ```
-
-## Add or edit a skill
-
-Name it `<object>-<action>` when it belongs to a family, so related skills
-autocomplete together: `pr-review`, `pr-fix`, `pr-comments-resolve`,
-`pr-comments-respond`, `issue-create`. Skills tied to a specific tool follow
-the same shape with the tool as the object: `pyspark-debug`, `dbt-write`,
-`terraform-write`. Standalone verbs with nothing to group with stay bare:
-`commit`, `push`.
-
-```bash
-mkdir skills/my-skill
-$EDITOR skills/my-skill/SKILL.md
-uvx --from . devtools
-```
-
-A `SKILL.md` starts with frontmatter Claude Code uses to decide when to load it:
-
-```markdown
----
-name: my-skill
-description: Use when ... (this is how Claude decides to invoke it)
----
-
-Instructions for the skill go here.
-```
-
-## Project-level config
-
-For per-repo instructions, copy the starter into the project:
-
-```bash
-mkdir -p /path/to/project/.claude
-cp templates/project/CLAUDE.md /path/to/project/.claude/CLAUDE.md
-```
-
-(Or just run `/init` inside Claude Code, which generates one from the codebase.)
