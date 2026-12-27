@@ -1,14 +1,21 @@
 ---
 name: diff-review
-description: Use when the user wants to review their uncommitted or staged changes before committing. A lightweight pre-commit code review that catches issues early — before they become PR comments.
-tools: Bash, Read, Grep, Glob
+description: Review staged or unstaged local changes. Use quick mode for high-confidence defects on request. Keep the review read-only unless an action is explicitly requested.
 ---
 
 # Review Diff
 
 Review local uncommitted changes for issues before they get committed.
 
-## Process
+Keep the review read-only. Do not edit files, post comments, approve, merge or resolve threads without an explicit request for that action.
+
+## Quick mode
+
+When asked for a quick or fast review, or given `--quick`, start with the requested local changes, including relevant new files. Inspect callers and surrounding code where needed to verify a suspected problem. Report only high-confidence defects that affect correctness, security or data integrity. Skip style, naming, speculative performance concerns and general test suggestions.
+
+Put the most consequential finding first. Give each finding a file and line, an observable failure and a concrete fix. If nothing qualifies, say so briefly. Disclose unreviewed files or missing context and stop after the quick pass.
+
+## Full review
 
 1. **Gather changes** - Run `git diff` (unstaged) and `git diff --cached` (staged) to see all local modifications. Run `git status` to see new/deleted files.
 2. **Read context** - For each changed file, read the full file (not just the diff) to understand the surrounding code. Check how changed functions are used elsewhere.
@@ -75,4 +82,4 @@ Severities: 🔴 **Bug/Security** | 🟡 **Should Fix** | 🟢 **Nitpick**
 - Don't flag missing tests for trivial changes (config, docs, comments).
 - If no issues found, say "Changes look clean" — don't invent problems.
 - Focus on the diff, but read surrounding code for context.
-- This is a quick review, not an audit. Prioritize likely bugs over theoretical concerns.
+- Prioritize likely bugs over theoretical concerns.

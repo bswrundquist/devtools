@@ -1,12 +1,11 @@
 ---
 name: logging-setup
-description: Use when setting up logging in a Python service (structlog preferred), configuring JSON output for production, adding request-scoped context to logs, or testing that the right log events are emitted.
-tools: Bash, Read, Write, Edit, Grep, Glob
+description: Configure structured Python application logging, context propagation and log assertions with the existing logging stack.
 ---
 
 # Logging
 
-Set up structured logging for Python applications: structlog for services, stdlib logging for scripts and CLIs.
+Inspect the existing logger, formatter, ingestion contract and redaction rules. The structlog and standard library examples are options for compatible projects.
 
 ## Library Choice
 
@@ -146,10 +145,10 @@ Logs go to stderr; keep stdout for program output. Wire a `-v` flag to DEBUG.
 
 ## Rules
 
-- structlog for services, stdlib for scripts/CLIs. JSON in production, colored console in dev — switch on environment, never hardcode a renderer.
+- Keep the existing logging library unless a change is requested. Select a renderer appropriate for the deployment.
 - Never log secrets, tokens, passwords, or PII. No Authorization headers, no full request bodies, no email addresses in fields.
 - Event names are snake_case constants; data goes in key-value fields, never f-strings.
-- Configure logging exactly once, at the entrypoint. Library code calls `structlog.get_logger()` and never configures.
+- Configure logging at the entry point. Library code should obtain a logger without configuring global output.
 - `clear_contextvars()` at the start of every request — leaked context misattributes logs to the wrong request.
 - Log exceptions with `log.exception("event", ...)` or `exc_info=True`, not `str(exc)` stuffed into a field.
 - One `request_completed` INFO line per request; disable duplicate uvicorn access logs (`uvicorn --no-access-log`).

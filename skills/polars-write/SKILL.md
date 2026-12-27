@@ -1,16 +1,15 @@
 ---
 name: polars-write
-description: Use when working with DataFrames in Python, processing large datasets, or building transformations, aggregations, and ETL pipelines. Prefers Polars LazyFrames over Pandas/NumPy.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Write and optimize transformations in a project that already uses Polars or explicitly requests it.
 ---
 
 # Polars
 
-DataFrames done right: lazy, expression-based, and fast. Polars replaces Pandas/NumPy for all data work.
+Use the data library chosen by the project. Apply the following guidance to Polars code.
 
-## Lazy First — Always
+## Lazy and eager execution
 
-Start every pipeline with a `scan_*` method, build the whole query lazily, and call `.collect()` exactly once at the end. The optimizer pushes filters and column pruning down to the file reader — eager `read_*` throws that away.
+For larger file-backed inputs, start with `scan_*` and compose lazy operations to allow filter and projection pushdown. An eager frame may be simpler for small in-memory data.
 
 ```python
 import polars as pl
@@ -116,8 +115,8 @@ back = pl.from_pandas(legacy_result)              # and convert back immediately
 
 ## Rules
 
-- `scan_*` + one `.collect()` at the end. If a pipeline has multiple collects, refactor it.
-- No Pandas, no NumPy, unless a third-party API requires it — convert with `.to_pandas()` / `.to_numpy()` at that boundary only, then come back to Polars.
+- Avoid repeated evaluation of expensive plans. Check memory and reuse before combining multiple collects.
+- Preserve the interfaces other code expects. Convert at library boundaries only where needed.
 - Expressions over `map_elements`; `map_elements` over row loops; row loops never.
 - Name aggregations with keyword arguments (`total=pl.col("x").sum()`), not `.alias()` chains.
 - Pass `validate=` on every join where cardinality matters; use `semi`/`anti` joins for filtering.

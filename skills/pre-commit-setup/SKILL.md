@@ -1,10 +1,11 @@
 ---
 name: pre-commit-setup
 description: Use when adding pre-commit to a project, choosing and configuring hooks (ruff, mypy, etc.), writing custom local hooks, or integrating pre-commit with CI.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Pre-commit Hooks
+
+Check the current hooks, CI checks, language versions and repository policy first. Preserve existing validation and confirm supported revisions before selecting a runner.
 
 Set up and maintain pre-commit hooks — fast local quality gates that mirror CI.
 

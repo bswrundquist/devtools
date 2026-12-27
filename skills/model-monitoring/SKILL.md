@@ -1,7 +1,6 @@
 ---
 name: model-monitoring
-description: Use when setting up or debugging monitoring for a deployed ML model — feature/prediction drift, delayed-label performance tracking, feature pipeline quality, retraining triggers, and what to alert on. Data quality applied to the ML serving path.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Design or troubleshoot deployed model monitoring, including serving quality, drift and delayed labels.
 ---
 
 # Model Monitoring
@@ -23,14 +22,9 @@ Most teams build 3 before 2. Backwards: a broken feature join degrades the
 model *today* and is *fixable today* — drift tells you to investigate,
 feature quality tells you what broke.
 
-## Log at Serve Time (or nothing else works)
+## Choose monitoring signals
 
-Per prediction: model+feature version, entity id, timestamp, **feature values
-as served**, prediction (score, not just decision). Sample under high volume,
-but never sample to zero. This table *is* the monitoring system — drift jobs,
-label joins, and every incident investigation read from it. Recomputing
-features later from source tells you what features *should have been*, which
-is exactly the discrepancy you're trying to catch (train/serve skew).
+Use approved, privacy-preserving serving telemetry. Record model and feature versions, timestamps, score distributions and quality counters at the granularity the service permits. When delayed labels require a join, use an approved pseudonymous identifier or an existing evaluation pipeline. Avoid raw payloads, sensitive values and unnecessary identifiers. Define access and retention with the service owner. Use aggregates or suitably redacted samples where possible. Document blind spots if a signal cannot be collected.
 
 ## Drift That Doesn't Cry Wolf
 
@@ -84,14 +78,12 @@ Retraining is the response to *diagnosed* drift, not to any red number:
 
 ## Rules
 
-- No serve-time logging of features + score + versions → no monitoring.
-  Build that first.
+- Check telemetry coverage and the reliability of delayed label joins first.
 - Feature quality checks (nulls, ranges, freshness, schema vs training) are
   tier one — most model incidents are data incidents wearing a costume.
 - Drift reference is the training distribution, fixed; rolling references
   self-blind.
-- Weight drift alerts by feature importance; alert on prediction drift
-  always.
+- Monitor prediction and feature drift. Calibrate alert thresholds to historical variability, missed incidents and false-alarm costs.
 - Performance joins labels by prediction time and reports by slice, with
   worst-slice alerting.
 - Every alert carries its first diagnostic action ("check feature X null

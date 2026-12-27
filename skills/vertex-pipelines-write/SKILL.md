@@ -1,10 +1,11 @@
 ---
 name: vertex-pipelines-write
 description: Use when building or debugging Vertex AI Pipelines with KFP v2 — writing components and pipeline DSL, parameters vs artifacts, caching behavior, resource specs, compiling and submitting jobs, scheduling, and diagnosing failed runs.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Vertex Pipelines Write
+
+Check the repository’s KFP and Vertex dependencies, artifact interfaces, base images, cache policy and project configuration before adapting examples.
 
 Components are plain Python functions that must stay testable without any
 pipeline machinery; the DSL only wires them. Logic in the DAG is logic you

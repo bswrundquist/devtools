@@ -1,12 +1,11 @@
 ---
 name: pydantic-model
 description: Use when defining data models with validation, writing field_validator/model_validator logic, configuring pydantic-settings, or migrating Pydantic v1 code to v2. All examples use v2 APIs.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Pydantic v2
 
-Validate boundary data with Pydantic v2 — v2 APIs only, never v1.
+Check the project's installed Pydantic major version, existing validators and serialization contract. The examples below target v2. Keep migrations separate unless requested.
 
 ## Models and Field constraints
 
@@ -148,7 +147,7 @@ settings = Settings()  # reads APP_DATABASE_URL, APP_DEBUG, APP_WORKERS from env
 
 ## Rules
 
-- v2 APIs only — if you see `@validator` or `class Config`, migrate it on sight using the table above.
+- For a requested v2 migration, cover existing validation and serialization behavior with tests before changing APIs.
 - `extra="forbid"` on inbound API models: typos in payloads should fail loudly, not vanish silently.
 - `field_validator` is a classmethod — always stack `@classmethod` directly under it.
 - Validators validate or normalize; no I/O, no side effects.

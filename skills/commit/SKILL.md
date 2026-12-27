@@ -1,12 +1,11 @@
 ---
 name: commit
-description: Use when the user asks to commit changes. Uses conventional commits format, describes what was done, and splits into multiple commits when changes are logically distinct.
-tools: Bash
+description: Commit requested changes locally after checking the index, scope and repository conventions.
 ---
 
 # Commit
 
-Create well-structured git commits using the Conventional Commits specification.
+Create focused local commits. Follow repository instructions and recent history. Use the Conventional Commits examples below when the repository has no convention. A commit request alone leaves the remote untouched.
 
 ## Process
 
@@ -16,7 +15,7 @@ Create well-structured git commits using the Conventional Commits specification.
    - There are distinct logical units of work (e.g., refactor + new behavior)
    - Tests were added/changed separately from the code they test (use judgment - if tightly coupled, commit together)
    - Keep commits smaller and more concise and readable.
-3. **Stage and commit** - For each logical group, stage the relevant files and commit with a proper message.
+3. **Stage and commit** - Stage only intended files or hunks. Review the entire index for unrelated pre-staged edits and preserve them outside the requested commit. Run relevant checks and verify the resulting commit.
 
 ## Conventional Commits Format
 
@@ -79,7 +78,7 @@ Use `git add <specific files>` to stage only the files for each commit. Never us
 
 ## Commit Message via HEREDOC
 
-Always pass commit messages using a HEREDOC to ensure proper formatting:
+For multiline messages in a compatible shell, a quoted heredoc preserves formatting.
 
 ```bash
 git commit -m "$(cat <<'EOF'

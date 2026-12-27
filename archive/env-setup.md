@@ -1,7 +1,6 @@
 ---
 name: env-setup
 description: Use when setting up .env files and pydantic-settings, creating .env.example, managing configuration across dev/staging/production, or testing with different configs. Enforces strict secrets hygiene.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Environment & Secrets Setup

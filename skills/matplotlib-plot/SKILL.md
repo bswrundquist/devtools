@@ -1,10 +1,11 @@
 ---
 name: matplotlib-plot
 description: Use when creating plots and charts with matplotlib or visualizing data for reports. Produces professionally styled, clearly labeled figures using the object-oriented API.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Matplotlib
+
+Use this workflow for a requested Matplotlib figure or an existing Matplotlib project. Match the target medium, size and accessibility needs.
 
 Publication-quality static figures: object-oriented API, labeled everything, formatted numbers.
 

@@ -1,20 +1,12 @@
 ---
 name: commit-and-push
-description: Use when the user asks to commit and push changes. Commits using conventional commits format, then pushes to the remote without asking for confirmation.
-tools: Bash, Skill
+description: Explicit shortcut for a request to both commit related changes and push them to the verified upstream.
 ---
 
-# Commit and Push
+# Commit and push
 
-Commit changes and push to the remote repository in one step.
+Use this shortcut when the user requests both actions. A request to commit alone stays local.
 
-## Process
-
-1. **Commit** - Invoke the `/commit` skill to create well-structured commits.
-2. **Push** - Invoke the `/push` skill to push commits to the remote. Do NOT ask for confirmation before pushing — push immediately.
-
-## Rules
-
-- Always commit first using the commit skill, then push using the push skill.
-- Never ask the user to confirm the push — push automatically after committing.
-- Never force push to main/master.
+1. Apply the `commit` workflow. Inspect staged and unstaged edits, protect unrelated changes and follow the repository's conventions. If a check fails, resolve or report it before publishing.
+2. Apply the `push` workflow. Verify the remote, branch and **all** outgoing commits. If the range contains unexpected work or the destination is ambiguous, resolve that discrepancy first.
+3. For the verified request, push normally and check the resulting remote head. Report the branch and commits. Never force push a protected branch.

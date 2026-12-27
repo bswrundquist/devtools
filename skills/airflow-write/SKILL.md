@@ -1,10 +1,11 @@
 ---
 name: airflow-write
 description: Use when working with Apache Airflow — creating DAGs, writing tasks, configuring operators, debugging pipelines, or applying scheduling best practices. TaskFlow API first, targeting Airflow 3.x.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Apache Airflow
+
+Check the deployed Airflow major version and provider packages before choosing imports and scheduling APIs. Inspect existing DAGs for scheduling, retry and backfill conventions.
 
 Write and debug Airflow DAGs — TaskFlow API by default, Airflow 3.x semantics.
 

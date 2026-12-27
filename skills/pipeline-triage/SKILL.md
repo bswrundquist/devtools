@@ -1,7 +1,6 @@
 ---
 name: pipeline-triage
 description: Use when a data pipeline run failed or produced suspect output — a failed Airflow DAG, a stuck job, a table that looks wrong. Systematic triage to code/data/infra/upstream, impact assessment, and safe recovery (retry vs fix-forward vs backfill).
-tools: Bash, Read, Grep, Glob
 ---
 
 # Triage Pipeline
@@ -83,8 +82,7 @@ fix:      producer restored column 09:30Z; reran stg_payments → downstream; al
 prevent:  currency covered by contract? (data-contracts-check) — filed JIRA-123
 ```
 
-"No bad data landed" or "bad data reached X for Y hours" must appear
-explicitly — it's the sentence stakeholders actually need.
+Report the observed impact and duration. When evidence is incomplete, state that the impact is unknown, what was checked and which check would settle it.
 
 ## Rules
 

@@ -1,10 +1,11 @@
 ---
 name: dbt-write
 description: Use when creating dbt models, writing dbt SQL, configuring dbt projects, debugging dbt runs, or writing dbt tests. Covers layering, sources, materializations, tests, and node selection.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # dbt
+
+Read the project configuration, adapter, version, materializations and tests first. Follow existing model layers and naming.
 
 Build maintainable dbt projects: layered models, tested contracts, incremental where it pays.
 

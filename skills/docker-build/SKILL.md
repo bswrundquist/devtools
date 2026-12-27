@@ -1,10 +1,11 @@
 ---
 name: docker-build
 description: Use when working with Docker — writing Dockerfiles, debugging containers, optimizing builds, Docker Compose, or GPU container patterns. Covers multi-stage builds, layer caching, and security best practices.
-tools: Bash, Read, Edit, Write, Grep, Glob
 ---
 
 # Docker
+
+Check the current runtime, base image, architecture and build context. Treat version pins in these examples as illustrative. Keep build, registry publication and deployment as separate actions.
 
 Write efficient, secure, and well-structured Dockerfiles and container configurations.
 

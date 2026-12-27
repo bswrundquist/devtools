@@ -1,8 +1,8 @@
 ---
 name: issue-create
 description: Use when the user wants to create a new issue, ticket, or bug report in GitHub, GitLab, or Jira from a plain description. Researches the tracker and codebase first so the draft is grounded, then ends with an acceptance criteria checklist meant to feed straight into /solution-design or /implement.
-tools: Bash, Read, Grep, Glob
-argument-hint: <description of the issue> [--project <repo or key>] [--create]
+metadata:
+  argument-hint: "<description of the issue> [--project <repo or key>] [--create]"
 ---
 
 # Create Issue

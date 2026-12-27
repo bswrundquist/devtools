@@ -1,10 +1,11 @@
 ---
 name: sql-write
 description: Use when writing SQL queries, optimizing query performance, debugging SQL errors, or working with PostgreSQL, MySQL, or SQLite. Covers readable query style, indexing, EXPLAIN analysis, and safe migrations on large tables.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # SQL
+
+Confirm the query dialect, schema, grain and execution budget first. Use dialect-specific examples only on their intended engine.
 
 Write readable, index-friendly SQL and change schemas without taking production down.
 

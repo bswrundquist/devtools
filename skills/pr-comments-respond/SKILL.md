@@ -1,8 +1,8 @@
 ---
 name: pr-comments-respond
 description: Use when the user wants to reply to PR/MR review comments — drafts concise responses that fully answer each comment and let reviewers verify what changed, then posts them only after approval.
-tools: Bash, Read, Grep, Glob
-argument-hint: <PR/MR number or URL> [--post]
+metadata:
+  argument-hint: "<PR/MR number or URL> [--post]"
 ---
 
 # Respond to PR Comments

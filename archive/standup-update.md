@@ -1,8 +1,8 @@
 ---
 name: standup-update
 description: Use when the user wants a quick standup update — what they did, what they're doing next, and any blockers — pulled from recent git/PR/ticket activity. Bullet points only, ready to paste into a standup channel or thread.
-tools: Bash, Read, Grep, Glob
-argument-hint: [since <day/date>] [extra context]
+metadata:
+  argument-hint: "[since <day/date>] [extra context]"
 ---
 
 # Standup Update

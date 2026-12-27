@@ -1,12 +1,13 @@
 ---
 name: dependency-audit
 description: Use when the user wants to audit project dependencies for security vulnerabilities, outdated packages, license issues, or unused dependencies. Scans requirements.txt, pyproject.toml, or package.json.
-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 # Dependency Audit
 
 Analyze project dependencies for security, freshness, licensing, and bloat.
+
+Treat missing direct imports as leads. Check entry points, plugins, extras, dynamic imports, runtime configuration, build steps and development tooling before recommending removal. Verify the package-to-import mapping and run relevant tests.
 
 ## Process
 
@@ -14,7 +15,7 @@ Analyze project dependencies for security, freshness, licensing, and bloat.
 2. **Security scan** - Run `pip-audit` (Python) or `npm audit` (Node) if available. If not installed, check PyPI/npm advisory databases manually using web search.
 3. **Freshness check** - For each dependency, check the installed version against the latest available version. Flag packages more than 1 major version behind.
 4. **License check** - Identify dependency licenses. Flag any copyleft (GPL, AGPL) or unknown licenses that might conflict with the project's license.
-5. **Unused dependency detection** - Cross-reference declared dependencies with actual imports in the codebase. Flag packages that are declared but never imported.
+5. **Unused dependency detection** - Check direct imports and other usage paths. Treat absent imports as candidates for further investigation.
 6. **Report findings** - Organized by category with actionable recommendations.
 
 ## Security
@@ -64,7 +65,7 @@ Flag these license types:
 Cross-reference:
 1. Parse all `import X` and `from X import` statements in the codebase
 2. Map import names to package names (they often differ: `PIL` → `Pillow`, `cv2` → `opencv-python`)
-3. Flag declared packages with no matching imports
+3. Validate candidates against configuration, commands, extras, plugins and integration tests.
 
 ## Output Format
 

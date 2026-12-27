@@ -1,6 +1,6 @@
 ---
 name: issue-comment
-description: Draft or revise concise, ready-to-post comments on Jira, GitHub, GitLab, and similar issue trackers. Use for issue updates, findings, decisions, blockers, and requests; drafting does not authorize posting.
+description: Draft or revise one issue tracker comment. Posting requires an explicit request.
 ---
 
 # Issue Comment

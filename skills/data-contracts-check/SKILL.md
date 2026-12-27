@@ -1,7 +1,6 @@
 ---
 name: data-contracts-check
-description: Use when defining a data contract between a producer and consumers, checking a dataset or schema change against an existing contract, or deciding whether a change is breaking. Covers contract contents, versioning, and CI enforcement.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Assess a proposed schema or data contract change for compatibility with existing producers and consumers.
 ---
 
 # Data Contracts Check

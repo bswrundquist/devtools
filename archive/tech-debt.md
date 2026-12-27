@@ -1,7 +1,6 @@
 ---
 name: tech-debt
 description: Use when the user wants to identify and catalog technical debt in the codebase. Finds TODOs, complex functions, dead code, missing types, untested areas, and other code health issues. Produces a prioritized report.
-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 # Tech Debt

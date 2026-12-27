@@ -1,7 +1,6 @@
 ---
 name: llm-evals
-description: Use when building or improving evaluation for an LLM feature — designing an eval set, choosing graders (assertions vs LLM-judge), calibrating judges, wiring evals into CI, or deciding whether a prompt/model change is safe to ship.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Design or evaluate LLM regression tests with representative examples, calibrated graders and slice-level comparisons.
 ---
 
 # LLM Evals
@@ -12,9 +11,9 @@ cases beat two hundred synthetic ones.
 
 ## Building the Eval Set
 
-Sources, in order of value:
+Use permitted, minimized examples. Remove sensitive details and preserve the failure mechanism when converting incidents to fixtures. Use synthetic examples when records cannot be shared.
 
-1. **Production failures** — every bug report or bad output becomes a case.
+1. **Production failures** — turn recurring or high-impact errors into regression cases.
 2. **Real traffic samples** — representative inputs, including the messy ones
    (empty fields, wrong language, huge inputs).
 3. **Requirements as cases** — each "must always/never" clause gets explicit
@@ -39,8 +38,7 @@ mix:
 | LLM judge, pairwise | A/B between prompt versions | Stronger signal than absolute scores |
 | Human review | Judge calibration, high-stakes samples | The ground truth the judges answer to |
 
-Never a 1–10 scale judge — scores cluster at 7 and drift between runs.
-Binary criteria with a required justification, aggregated into a scorecard.
+Use pass/fail criteria for hard requirements and ask for supporting evidence. For continuous quality, define anchored grades with examples, compare against human ratings and report agreement by slice. Track rater consistency over time.
 
 ## Judge Discipline
 
@@ -81,8 +79,7 @@ def test_extraction(case, model_client):
 For any prompt/model change:
 
 1. Run the full set on old and new; diff per-case, not just aggregate.
-2. Read every **newly-failing** transcript — no exceptions. Read a sample of
-   newly-passing ones (did it improve, or did the judge get fooled?).
+2. Inspect authorized, redacted examples of new failures and improvements. Check whether the change or the grader explains the difference.
 3. Gate: no regression on `must_pass` cases; aggregate within agreed
    threshold on the rest.
 4. Log a one-line verdict with the run link next to the change.
@@ -92,12 +89,9 @@ For any prompt/model change:
 - Eval cases come with provenance — no case without a reason it exists.
 - Never tune the prompt on eval cases, and never eval on the examples baked
   into the prompt. Held-out means held out.
-- Assertions before judges; binary judges before scales; scales never.
+- Prefer deterministic checks for objective requirements. Use calibrated grading for qualities that vary by degree.
 - An LLM judge is unusable until agreement with human labels is measured.
 - Non-deterministic feature → pass-rates over repeats, not single shots.
-- Read transcripts on every regression. Aggregate scores are for spotting
-  problems, transcripts are for understanding them.
-- A saved production failure that isn't in the eval set yet is a bug in the
-  eval set.
+- Review representative regressions using the minimum necessary evidence. Record coverage limits and check for failures hidden by the aggregate.
 - Track eval cost/latency; a suite too slow for CI stops being run, and an
   unrun eval protects nothing.

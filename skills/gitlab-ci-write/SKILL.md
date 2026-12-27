@@ -1,10 +1,11 @@
 ---
 name: gitlab-ci-write
 description: Use when writing or debugging GitLab CI/CD pipelines — .gitlab-ci.yml structure, stages, rules, needs, caching, artifacts, environments, merge request pipelines, and Docker-based jobs.
-tools: Read, Write, Edit, Bash, Glob
 ---
 
 # GitLab CI/CD
+
+Follow the existing runner and registry policy. Check image versions, execution privileges and the allowed publishing branches before borrowing a job.
 
 Write and debug `.gitlab-ci.yml` pipelines.
 
@@ -257,20 +258,11 @@ build-image:
     - docker push $CI_REGISTRY_IMAGE:latest
 ```
 
-### Kaniko (no Docker daemon required)
+### Builds without a Docker daemon
 
-```yaml
-build-image:
-  image:
-    name: gcr.io/kaniko-project/executor:v1.23.0-debug
-    entrypoint: [""]
-  script:
-    - /kaniko/executor
-      --context $CI_PROJECT_DIR
-      --dockerfile $CI_PROJECT_DIR/Dockerfile
-      --destination $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-      --cache=true
-```
+Check the runner's isolation policy and registry access before choosing a builder. For a compatible runner, see [GitLab's rootless BuildKit guide](https://docs.gitlab.com/ci/docker/using_buildkit/). Verify user namespace and mount support and choose a reviewed image version or digest. If the runner cannot provide the required isolation, use a supported alternative approved for the project.
+
+For a build-only job, validate the Dockerfile and context using the project's existing builder. Keep registry credentials out of logs, artifacts and the build context. Publish an image only from an authorized job with the intended tag and destination. Retire [the old Kaniko integration](https://docs.gitlab.com/ci/docker/using_kaniko/).
 
 ## Include and extends
 

@@ -1,8 +1,8 @@
 ---
 name: pr-comments-resolve
-description: Use when the user wants to collect the review comments on a PR/MR and turn them into a concrete resolution plan — what to fix, what to push back on, what only needs a reply. Planning only; pairs with /implement to apply fixes and /pr-comments-respond to reply.
-tools: Bash, Read, Grep, Glob, Agent
-argument-hint: <PR/MR number or URL>
+description: Read-only review of PR or MR comments. Triage findings and propose actions without editing files, posting replies or resolving threads.
+metadata:
+  argument-hint: "<PR/MR number or URL>"
 ---
 
 # Resolve PR Comments

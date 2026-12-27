@@ -1,13 +1,13 @@
 ---
 name: pr-create
-description: Use when the user wants to open a pull request (GitHub) or merge request (GitLab) from the current branch. Produces a concise, engineer-written PR with an objective, sections shaped by the diff, a practical Try it walkthrough, acceptance criteria, and relevant links. Tables and lists over prose.
-tools: Bash, Read, Grep, Glob
-argument-hint: "[--base <branch>] [--draft] [--reviewer <user>] [--create]"
+description: Draft a PR or MR using the project template, relevant tests and an optional walkthrough. Open it only when requested.
+metadata:
+  argument-hint: "[--base <branch>] [--draft] [--reviewer <user>] [--create]"
 ---
 
 # Create PR
 
-Open a pull request (GitHub) or merge request (GitLab) for the current branch. The output should read like a competent engineer wrote it in three minutes flat: an objective, a handful of sections shaped by what the diff actually contains, a practical walkthrough for reviewers to try the change, a checklist they can verify against, and links to whatever else is involved. No filler, no restating the diff as prose.
+Open a pull request (GitHub) or merge request (GitLab) for the current branch. The output should read like a competent engineer wrote it in three minutes flat: an objective, a handful of sections shaped by what the diff actually contains, a practical walkthrough when there is something to try, a checklist they can verify against, and links to whatever else is involved. No filler, no restating the diff as prose.
 
 ## Arguments
 
@@ -54,7 +54,7 @@ Don't default to a flat "Changes" bullet list. Group the changed files/commits b
 
 | Diff shape | Chapter(s) |
 |---|---|
-| One concern, one commit, < ~5 files | Skip chapters — Objective, then a single short table/list, Try it, and Acceptance Criteria |
+| One concern, one commit, < ~5 files | Skip chapters — Objective, then a single short table/list, an optional Try it section, and Acceptance Criteria |
 | Schema/model change + the code that uses it | Separate chapters: e.g. `Schema`, `Query Changes` |
 | New DAG/pipeline + config + tests | `Pipeline`, `Configuration`, `Testing` |
 | Refactor + behavior change | `Refactor` chapter first (mechanical, low-risk to review), then the behavior change |
@@ -72,7 +72,7 @@ git branch --show-current                                                    # t
 
 - Issues/tickets referenced in commit messages or the branch name.
 - Docs the diff touches or that a commit message points at.
-- A base branch that isn't `main`/`master` — this is a stacked PR, say so explicitly and link the parent.
+- For a nondefault base, check whether this is a stack, release branch or another convention. Link the parent only when verified.
 - Design docs from `/solution-design`, if one produced this work.
 
 ### 6. Draft acceptance criteria
@@ -88,7 +88,7 @@ Each item must be something a reviewer can check without re-reading the whole di
 
 ### 7. Write a reviewer walkthrough
 
-Every PR/MR must include `## Try it`: a short, practical path for a reviewer to see and exercise the change interactively. This supplements unit tests, type checking, and lint; report those automated checks and their results under `Testing`.
+Follow the repository template first. Include `## Try it` when a reviewer can meaningfully exercise the change. Report automated checks and actual results under `Testing` or the equivalent section.
 
 - Read the relevant Makefile, README, Docker/Compose configuration, launch scripts, and changed artifacts to find the supported workflow. Prefer an existing `make <target>` that handles setup and launch, often through Docker or Docker Compose. If no suitable target exists, use the actual project commands. Do not invent targets or add infrastructure just to draft the PR.
 - Give the working directory, necessary prerequisites and sample data, then copyable setup/launch commands. Use a small local example or fixture when available.
@@ -101,7 +101,7 @@ Every PR/MR must include `## Try it`: a short, practical path for a reviewer to 
 | App or service | Launch the local stack, open the exact URL or API explorer, exercise the changed flow with concrete inputs, and check the visible result. |
 
 - Include how to stop services or clean up generated state when needed. State which steps were actually exercised and which remain unverified; do not claim a manual check passed just because tests passed.
-- If there is no interactive surface, give the closest useful manual inspection of the changed behavior or artifact. If no meaningful manual check exists, keep `Try it` and explain why briefly. Automated checks alone do not fulfill this section.
+- Omit the walkthrough if there is no meaningful manual check, unless a repository template requires it. In that case state why it is inapplicable.
 
 ### 8. Preview, then open only on confirmation
 
@@ -112,7 +112,7 @@ Print the full draft (see Output Format). Only run the create command if `--crea
 gh pr create --title "<title>" --body "<body>" --base <base> [--draft] [--reviewer <user>]
 
 # GitLab — "Merge Request" / "MR" in all output text, not "PR"
-glab mr create --title "<title>" --description "<body>" --target-branch <base> --remove-source-branch [--draft] [--assignee <user>]
+glab mr create --title "<title>" --description "<body>" --target-branch <base> [--draft] [--assignee <user>]
 ```
 
 Report the created PR/MR URL back.
@@ -168,7 +168,7 @@ Imperative mood, under 70 characters, states the most important change — not a
 - Chapters are named for what they contain (`Schema`, `Backfill`, `Testing`) — never generic (`Changes`, `Updates`, `Misc`).
 - Tables for anything with 2+ parallel items (files, links). Plain bullets when a table would be one column wide; numbered steps and fenced commands for `Try it`. Prose only for the Objective or a brief explanation when no manual check applies.
 - Acceptance criteria are checkable by someone who wasn't in this conversation — "tests pass" is not a criterion, "P95 on `/checkout` stays under 200ms under the existing load test" is.
-- Write like a person: no em dashes, no "leverage"/"utilize"/"seamless", no restating the diff as a sentence per file, no padding a thin PR to look substantial. A small fix gets a brief description and a compact walkthrough.
+- Write like a person: no em dashes, no "leverage"/"utilize"/"seamless", no restating the diff as a sentence per file, no padding a thin PR to look substantial. A small fix can use a brief description and its verification.
 - Never open the PR/MR without `--create` or explicit confirmation in chat.
 - Don't push the branch — if it has no upstream, stop and point at `/push`.
 - Detect the base branch; don't assume `main`.

@@ -1,11 +1,13 @@
 ---
 name: pipeline-status
 description: Use when the user wants a point-in-time status check of what's currently running — Airflow DAGs, Kubernetes workloads, long-running batch/Spark/BigQuery jobs, active alerts. A snapshot for "what's going on right now", not an incident investigation.
-tools: Bash, Read, Grep, Glob
-argument-hint: [airflow|k8s|jobs|all]
+metadata:
+  argument-hint: "[airflow|k8s|jobs|all]"
 ---
 
 # Pipeline Status
+
+Use read-only checks in the intended environment. Limit inspection to the requested workloads. A status question does not authorize retries or acknowledgements.
 
 A fast operational snapshot of what's running right now, across orchestration, compute, and batch jobs. This is a status board, not an investigation — if something in the snapshot looks broken, hand off to `/pipeline-triage` rather than digging in here.
 

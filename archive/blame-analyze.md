@@ -1,7 +1,6 @@
 ---
 name: blame-analyze
 description: Use when the user wants to understand the history of a file, function, or code area — who changed it, when, why, and how often. Identifies hot spots (frequently changed code) and traces the evolution of specific code.
-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 # Blame Analyze

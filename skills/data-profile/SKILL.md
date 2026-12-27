@@ -1,13 +1,11 @@
 ---
 name: data-profile
-description: Use when meeting an unfamiliar table or dataset — produce a structured profile (grain, per-column stats, coverage, red flags) before building on it, writing quality checks for it, or debugging it. First move on any new data.
-tools: Bash, Read, Grep, Glob
+description: Investigate the grain, coverage, missing values and anomalies of a dataset when profiling or diagnosing data quality.
 ---
 
 # Profile Dataset
 
-The goal is not statistics, it's answers: what's the grain, can I trust the
-keys, where are the gaps, what will bite me. Profile before you build.
+Establish the unit of observation and where the data may be incomplete or misleading. Scale the checks to the question, permissions and scan budget. Use aggregates and redacted examples.
 
 ## Sequence
 
@@ -22,7 +20,7 @@ find out why before anything else — everything downstream depends on it.
 
 ```sql
 select id, count(*) as n from t group by id having count(*) > 1
-order by n desc limit 10;   -- then eyeball a duplicated id's full rows
+order by n desc limit 10;   -- inspect redacted duplicate examples only if needed
 ```
 
 ### 2. Per-Column Profile
@@ -102,14 +100,12 @@ justifies (feed data-quality-checks).
 ## Rules
 
 - Verify the grain first; every other number is uninterpretable without it.
-- Never profile only the latest partition — cliffs and gaps live in history.
-  On huge tables: full scan on time-bucketed counts, sample only the
-  per-column value stats, and label sampled numbers as sampled.
+- Include historical coverage where available. Check permissions and scan cost before querying. Start with metadata, aggregate counts and representative time slices. Report the sample design, unexamined periods and any limits on what the data proves.
 - Distinguish "always been 60% null" from "100% null until March" — segment
   by time before reporting any rate.
 - Hunt sentinels (1970-01-01, 9999-12-31, -1, 'N/A', '') explicitly; they
   silently poison min/max/avg.
-- Eyeball 5–10 raw rows. Aggregates lie about things a human spots instantly.
+- Prefer aggregates. If a concrete example is necessary and authorized, minimize fields and redact identifying or sensitive content before displaying it.
 - Red flags are questions for the data owner, not accusations — "negative
   amounts: convention or bug?"
 - End with suggested checks; a profile that doesn't produce checks was

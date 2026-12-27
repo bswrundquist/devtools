@@ -1,10 +1,11 @@
 ---
 name: alembic-migrate
 description: Use when creating or running database migrations with Alembic and SQLAlchemy 2.0 — setting up Alembic, resolving multiple heads and merge conflicts, or writing data migrations alongside schema changes.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Alembic Migrations
+
+Identify the configured migration tool, database and revision graph. Check rollback and backup options. Generating a migration or reviewing its SQL does not authorize applying it to a database.
 
 Manage database schema migrations with Alembic + SQLAlchemy 2.0.
 

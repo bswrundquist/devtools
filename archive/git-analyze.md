@@ -1,7 +1,6 @@
 ---
 name: git-analyze
 description: Use when the user wants to understand a git codebase's recent activity, direction, contributors, common bugs, major initiatives, and roadmap signals. Analyzes git history, PRs, issues, and commit patterns to build a comprehensive picture.
-tools: Bash, Read, Glob, Grep, Agent
 ---
 
 # Git Codebase Analyzer

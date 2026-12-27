@@ -1,111 +1,50 @@
 ---
 name: data-diff
-description: Use when comparing two tables or datasets — before/after a pipeline change, source vs destination after a migration, dev vs prod models — to prove they match or pinpoint exactly where they don't. Row counts, per-column checksums, then row-level drill-down.
-tools: Bash, Read, Grep, Glob
+description: Compare two datasets by key, verify coverage and distinguish differences from partial checks or verified equivalence.
 ---
 
-# Data Diff
+# Compare datasets by key
 
-Coarse to fine: counts, then column checksums, then row-level diff on the
-narrowed slice. Never start row-by-row on the whole table.
+## Define the comparison
 
-## Level 0 — Establish Comparability
+Agree on the grain, business key, columns, filters, snapshot, time zone and tolerances. Use stable snapshots when either side can change. Check the schema and normalize only differences that the contract permits. Preserve distinctions such as null versus empty string unless the contract says otherwise.
 
-Before comparing anything, confirm: same grain, same filter window, same
-timezone on the partition column, and a primary key. Half of all "diffs" are
-two queries that don't mean the same thing. If there's no PK, derive the
-grain first — a diff without a key can only compare aggregates.
+For large inputs, estimate cost and inspect partition counts or summaries first. Use these to direct investigation. Summaries cannot establish equality. Swapping two amounts between customers preserves counts, key sets, null counts and column totals.
 
-## Level 1 — Counts by Partition
+## Verify the key
+
+Run the following check on **each** input after applying the same scope. For a composite key, group by all key columns and check each component for nulls.
 
 ```sql
-select coalesce(a.dt, b.dt) as dt, a.n as n_a, b.n as n_b, a.n - b.n as delta
-from (select dt, count(*) as n from table_a group by dt) a
-full outer join (select dt, count(*) as n from table_b group by dt) b using (dt)
-where a.n is distinct from b.n
-order by dt
+SELECT id, COUNT(*) AS occurrences
+FROM table_a
+GROUP BY id
+HAVING id IS NULL OR COUNT(*) > 1;
 ```
 
-By partition, not in total — offsetting differences (+50 in Monday, −50 in
-Tuesday) hide in totals and instantly localize in partitions.
+If either side has a missing or duplicate key, report that before joining. Resolve the grain or compare complete rows with their multiplicities when that is the agreed contract. A many-to-many join can invent changes or hide them.
 
-## Level 2 — Key Overlap and Column Checksums
+## Verify membership and values
 
-Key overlap — which rows exist where:
+For the example contract `(id, amount, status)`, use one full comparison over the requested scope. Adapt the join and null-safe comparison to the dialect. Include every promised value column and key component.
 
 ```sql
-select
-  count(*) filter (where b.id is null) as only_in_a,
-  count(*) filter (where a.id is null) as only_in_b,
-  count(*) filter (where a.id is not null and b.id is not null) as in_both
-from table_a a full outer join table_b b using (id)
+SELECT
+  COUNT(CASE WHEN b.id IS NULL THEN 1 END) AS only_in_a,
+  COUNT(CASE WHEN a.id IS NULL THEN 1 END) AS only_in_b,
+  COUNT(CASE WHEN a.id IS NOT NULL AND b.id IS NOT NULL AND
+    (a.amount IS DISTINCT FROM b.amount OR a.status IS DISTINCT FROM b.status)
+    THEN 1 END) AS changed_rows
+FROM table_a AS a
+FULL OUTER JOIN table_b AS b ON a.id = b.id;
 ```
 
-Per-column checksums over the intersection find *which columns* differ
-without moving row data:
+Compare nulls explicitly before applying numeric tolerances. For nested values, decide whether ordering is significant. Use a bounded, redacted sample of mismatches for diagnosis after counting the entire scope. For partitioned comparisons, account for keys moving between partitions.
 
-```sql
--- BigQuery; for Postgres use sum(hashtext(col::text))
-select
-  sum(farm_fingerprint(cast(amount as string)))   as h_amount,
-  sum(farm_fingerprint(status))                   as h_status,
-  countif(amount is null)                          as nulls_amount
-from table_x
-where dt between @start and @end
-```
+## Report
 
-Run per table, compare per column. Matching hash + matching null count =
-column verified; move on. Only mismatched columns proceed to Level 3.
+Give the snapshot and filters, schema and key checks, rows on each side, missing keys in each direction, changed rows and affected columns. Distinguish evidence from suspected causes.
 
-## Level 3 — Row-Level on the Narrowed Slice
-
-```sql
-select a.id, a.amount as amount_a, b.amount as amount_b
-from table_a a join table_b b using (id)
-where a.amount is distinct from b.amount    -- null-safe; <> drops null rows
-limit 100
-```
-
-Then characterize the pattern before concluding: all diffs in one partition
-(bad backfill)? one enum value (mapping change)? constant offset (timezone,
-rounding)? random scatter (non-determinism)?
-
-## False-Positive Traps
-
-| Trap | Symptom | Fix |
-|------|---------|-----|
-| Float representation | Tiny scattered numeric diffs | `abs(a-b) > 1e-9`, or round to the column's real precision |
-| Timestamp precision/tz | Constant offset (1h, 5h) or µs noise | Compare in UTC, truncate to the coarser precision |
-| Null vs empty string | String columns "differ" invisibly | `nullif(col, '')` both sides |
-| Non-deterministic source | Diff changes on every run | Snapshot both sides first, diff the snapshots |
-| Unordered arrays/JSON | Same content, different bytes | Sort/canonicalize before hashing |
-
-## Report Format
-
-```
-data-diff: table_a vs table_b (dt 2026-06-01..2026-06-30)
-  rows:        12,401,332 vs 12,401,340  (+8, all in dt=2026-06-14)
-  keys:        8 only in b, 0 only in a
-  columns:     amount ✓  status ✗ (14,203 rows)  changed_at ✓ ...
-  status diff: all 'returned' → 'refunded'; first seen dt=2026-06-14
-  verdict:     NOT equivalent — enum rename + 8 late rows; both traced to <cause>
-```
-
-Always: scope, counts, key overlap, per-column verdict, characterized
-pattern, and a verdict with the *reason*, not just the numbers.
-
-## Rules
-
-- Coarse to fine — counts, checksums, then rows. Row-level first wastes time
-  and money on big tables.
-- Partition every comparison; totals hide offsetting errors.
-- `is distinct from`, never `<>`, when nulls exist (BigQuery: compare with
-  `coalesce` or `IS NOT DISTINCT FROM` where supported).
-- Numeric/timestamp comparisons state their tolerance explicitly.
-- Snapshot moving sources before diffing.
-- Sample and characterize mismatches — "14,203 rows differ" is not a
-  finding; "all `returned` became `refunded` after the 06-14 deploy" is.
-- Cost-check checksum queries on huge tables: restrict to recent partitions
-  first, widen only if they disagree.
-- The diff ends with a verdict: equivalent (within stated tolerance) or not,
-  and if not, why.
+- **Different** when you find a counterexample. Say if the count is a lower bound.
+- **Equivalent within scope** only after the complete agreed comparison passes, including all keys, columns and partitions.
+- **Partial or inconclusive** if only samples or summaries were checked, keys are unresolved or the budget prevented full verification. State what remains.

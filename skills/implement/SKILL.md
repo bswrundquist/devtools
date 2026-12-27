@@ -1,95 +1,17 @@
 ---
 name: implement
-description: Use when the user wants to implement a solution design, issue, or plan — writes clean, fully typed code with keyword arguments at call sites, adds unit tests, and iterates until tests, types, and lint are all green.
-tools: Bash, Read, Edit, Write, Grep, Glob, Agent
-argument-hint: <design file, issue ref, or plan> [--no-branch]
+description: Carry out a requested design, issue or plan in the current project, following its branch, language and testing conventions.
+metadata:
+  argument-hint: "<design file, issue ref, or plan> [--branch <name> | --no-branch]"
 ---
 
-# Implement
+# Implement a change
 
-Take a solution design (from `/solution-design`), an issue, or an in-conversation plan, and implement it to a finished standard: typed, tested, lint-clean, and honestly reported.
+1. Read the requested outcome, repository instructions and relevant code. Identify the acceptance criteria and any decisions that would change scope. Scale planning to the work.
+2. In Git projects, inspect `git status --short --branch` and the diff. Keep the current branch unless the user requests a new branch (`--branch <name>`) or repository policy requires one. Respect `--no-branch` and report conflicts. Preserve unrelated edits and avoid switching a dirty tree out from under the user.
+3. Check the supported runtime, lockfiles, existing APIs, tests and CI commands. Follow the project's typing, call style, layout and formatting. Preserve positional callers and public interfaces unless a change is requested. Avoid introducing a new toolchain for a small fix.
+4. Implement in dependency order. Test the changed behavior and realistic failures. If a decision blocks one part, continue independent work and flag the precise dependency.
+5. Use the repository's validation commands. Start with focused tests, then run the relevant wider checks. Investigate failures and distinguish regressions from existing problems. Never weaken assertions or suppress diagnostics to make a check pass.
+6. Report what changed, what passed and any remaining limitations. For a multi-part design, map the outcomes to the acceptance criteria. A small fix can have a short report.
 
-## Arguments
-
-`$ARGUMENTS` — what to implement:
-
-- A path to a design file (`docs/designs/2026-07-02-retry-queue.html` or `.md`) — parse its work items and overview table.
-- An issue ref (same forms as `/issue-summary`) — fetch it and derive the plan.
-- Nothing — use the plan already established in this conversation.
-- `--no-branch` — stay on the current branch instead of creating one.
-
-## Process
-
-### 1. Load the plan
-
-Read the design file or issue. Extract the work items and their dependency order — implement in that order.
-
-### 2. Preflight
-
-```bash
-git status --short          # dirty tree? surface it before touching anything
-git branch --show-current   # on main/master? branch off first
-git checkout -b feat/<slug> # unless --no-branch or already on a feature branch
-```
-
-### 3. Detect the tooling
-
-Prefer the project's own entry points over raw tools:
-
-```bash
-ls Makefile pyproject.toml uv.lock package.json 2>/dev/null
-grep -E "^[a-zA-Z_-]+:" Makefile 2>/dev/null | head   # test / lint / typecheck targets?
-```
-
-If a Makefile has `test` / `lint` / `typecheck` targets, use those. Otherwise run the tools directly (`uv run pytest`, `uv run ruff check`, `uv run mypy` / `pyright`, `npm test`, ...).
-
-### 4. Implement — code standards
-
-- **Fully typed.** Annotations on every function signature and public attribute. Run the type checker; don't just decorate.
-- **Keyword arguments at call sites — both sides of the equation named:**
-
-```python
-def build_report(*, source: Path, fmt: ReportFormat, strict: bool = True) -> Report:
-    ...
-
-report = build_report(source=source, fmt=fmt, strict=strict)
-```
-
-- Prefer keyword-only parameters (`*,`) for any function with two or more parameters.
-- No `# type: ignore`, `cast`, or broad `Any` to make errors disappear — fix the types.
-- Match the surrounding code's style, naming, and idioms; small focused functions.
-- Write unit tests alongside each work item, not as a final batch. Test behavior, cover the error paths.
-
-### 5. Validate — iterate until all green
-
-```bash
-make test        # or: uv run pytest -x -q
-make lint        # or: uv run ruff check . && uv run ruff format --check .
-make typecheck   # or: uv run mypy .   (or pyright — whatever the project configures)
-```
-
-A failure means loop back to step 4. Do not proceed to the report with anything red unless it's genuinely blocked — and then say so.
-
-### 6. Report
-
-```markdown
-## Implementation Report
-
-| Design item | Status | Files | Validated by |
-|-------------|--------|-------|--------------|
-| 1. Idempotency key on webhook | ✅ done | `api/webhooks.py`, `tests/test_webhooks.py` | 4 new tests, mypy clean |
-| 2. Retry queue consumer | ⚠️ partial | `worker/consumer.py` | blocked on open question #2 (queue name) |
-
-**Tests:** 42 passed · **Types:** clean · **Lint:** clean
-```
-
-Include `git diff --stat` for the change footprint, then suggest `/commit`.
-
-## Rules
-
-- Implement in the design's dependency order; don't cherry-pick the fun items first.
-- If a work item is gated by an unanswered open question, implement everything else and flag it — don't guess the answer into the code.
-- Never weaken validation to get to green (skipping tests, loosening assertions, ignoring types).
-- Report failures honestly, with the failing output — a red report is more useful than a fake green one.
-- Don't commit or push unless asked; end by suggesting `/commit`.
-- If reality contradicts the design mid-implementation (API doesn't exist, approach can't work), stop and surface it rather than silently improvising a different design.
+Keep commits, pushes, publication and deployments within the user's requested scope.

@@ -1,7 +1,6 @@
 ---
 name: changelog
 description: Use when the user wants to generate a changelog from git history. Groups commits by type, links PRs, highlights breaking changes, and produces clean markdown between any two refs (tags, branches, SHAs).
-tools: Bash, Read, Grep
 ---
 
 # Changelog

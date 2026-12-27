@@ -1,10 +1,11 @@
 ---
 name: terraform-write
 description: Use when writing or refactoring Terraform — modules, variables, state moves, imports, provider config — or reviewing a plan before apply. Covers safe refactoring with moved blocks, for_each patterns, and reading plans for hidden destroys.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Terraform Write
+
+Verify the workspace, provider and backend before planning. Review a plan without applying it unless an apply was requested for the confirmed target.
 
 The plan is the contract: every change is written so the plan is small,
 readable, and free of surprise destroys.

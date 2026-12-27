@@ -1,7 +1,6 @@
 ---
 name: data-quality-checks
-description: Use when designing or implementing data quality checks — freshness, volume, schema, uniqueness, referential integrity, distribution — and choosing where they run (dbt tests, pandera, Great Expectations, plain SQL) and what happens when they fail.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Design, calibrate or review actionable data quality checks for a table or pipeline.
 ---
 
 # Data Quality Checks
@@ -11,7 +10,7 @@ failure. Coverage without consequences is dashboard theater.
 
 ## Check Taxonomy
 
-Cover a table in this order — each tier catches what the previous can't:
+Pick checks based on the table's grain, consumers and failure costs. All numeric thresholds below are examples. Calibrate them against historical variation, seasonality and the agreed service level. Test alert volume before blocking a pipeline.
 
 | Tier | Check | Catches | Example |
 |------|-------|---------|---------|
@@ -23,8 +22,7 @@ Cover a table in this order — each tier catches what the previous can't:
 | 6 | Values/distribution | Semantic breakage with healthy plumbing | null-rate jump, `accepted_values`, amount ≥ 0 |
 | 7 | Reconciliation | Cross-system drift | warehouse totals vs source-of-truth totals |
 
-Tiers 1–4 on **every** production table. 5–7 where money, reports, or ML
-features depend on the answer.
+Use the first four tiers as starting points where applicable. Add reconciliation and relationship checks where downstream decisions depend on them.
 
 ## Blocking vs Monitoring
 
@@ -113,8 +111,7 @@ If you can't write the action line, the check isn't ready to exist.
 
 ## Rules
 
-- Tiers 1–4 (freshness, volume, schema, PK) on every production table before
-  any fancier checks.
+- Start with freshness, volume, schema and key integrity where applicable. Choose the checks that address real risks for this table.
 - Every check has owner + severity + first-action. No orphan checks.
 - Blocking for corruption, monitoring for judgment calls — never invert.
 - Volume baselines respect seasonality: same weekday trailing window, never
@@ -123,7 +120,6 @@ If you can't write the action line, the check isn't ready to exist.
   alert fatigue is a data quality failure mode of its own.
 - Put checks where the data crosses a boundary (ingest, publish), not
   scattered mid-pipeline.
-- Test the check: inject a known violation and confirm it fires before
-  trusting it in production.
+- Use an isolated fixture containing a known violation to test the failure path.
 - New datasets get profiled first (data-profile skill) — thresholds
   guessed without a baseline are noise generators.

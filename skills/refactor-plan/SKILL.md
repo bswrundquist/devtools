@@ -1,8 +1,8 @@
 ---
 name: refactor-plan
 description: Use when the user wants a plan to refactor existing code — captures what the current code actually solves, sets up characterization tests as a safety net, and lays out incremental, individually validatable steps so the new code provably solves the same problems.
-tools: Bash, Read, Grep, Glob, Agent
-argument-hint: <path or module> [goal, e.g. "split the god class", "make it async"]
+metadata:
+  argument-hint: "<path or module> [goal, e.g. \"split the god class\", \"make it async\"]"
 ---
 
 # Refactor Plan

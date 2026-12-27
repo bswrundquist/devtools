@@ -1,10 +1,11 @@
 ---
 name: github-actions-write
 description: Use when writing or debugging GitHub Actions workflows — CI/CD pipelines, matrix builds, caching, secrets, reusable workflows, and common patterns for testing and deployment.
-tools: Read, Write, Edit, Bash, Glob
 ---
 
 # GitHub Actions
+
+Inspect existing workflows and required checks first. Confirm action references, runner versions, trust boundaries and the minimum token permissions against the current repository before reusing an example.
 
 Write and debug GitHub Actions workflows.
 

@@ -1,7 +1,6 @@
 ---
 name: altair-plot
 description: Use when creating interactive, web-ready charts, dashboards with linked charts, or Grammar-of-Graphics visualization work. Altair charts are declarative, composable, and interactive by default.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # Altair
@@ -121,13 +120,14 @@ Use `alt.param(bind=alt.binding_select(...))` for dropdown-driven filtering.
 
 ## Output
 
-- `chart.save("chart.html")` — self-contained interactive page; the default deliverable.
+- `chart.save("chart.html")` writes an interactive chart that loads JavaScript from a CDN by default.
+- For a portable page, use the project's supported `vl-convert-python` and `chart.save("chart.html", inline=True)`. Embed the data and any images too. Check the saved file offline with a cold cache and verify the interactions. See [Altair export options](https://altair-viz.github.io/user_guide/saving_charts.html).
 - `chart.save("chart.png", scale_factor=2.0)` — static export (needs `uv add vl-convert-python`).
 - In notebooks the chart renders inline; no save needed.
 
 ## Rules
 
-- Every chart: descriptive title, `title=` on every axis (with units), formatted numbers, tooltips. No exceptions.
+- Give the chart enough context to stand alone. Include units, legible values and useful tooltips for interactive charts.
 - Interactive by default — add `.interactive()` or explicit params unless the target is a static PNG in a PDF.
 - Declare encodings; never precompute pixel positions or colors row-by-row.
 - Type suffixes (`:Q/:T/:N/:O`) on every shorthand field — implicit inference will eventually betray you.

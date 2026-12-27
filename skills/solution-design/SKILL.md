@@ -1,8 +1,8 @@
 ---
 name: solution-design
 description: Use when the user wants a thorough solution design from an issue, epic, or description — produces a self-contained HTML design document with work breakdown, knowledge-transfer plan, open questions, and a final overview table. Opens the file when done.
-tools: Bash, Read, Grep, Glob, Write, Agent, WebFetch
-argument-hint: <issue ref, URL, or description> [--out <path>]
+metadata:
+  argument-hint: "<issue ref, URL, or description> [--out <path>]"
 ---
 
 # Solution Design

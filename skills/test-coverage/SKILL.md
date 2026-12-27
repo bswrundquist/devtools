@@ -1,10 +1,11 @@
 ---
 name: test-coverage
 description: Use when the user wants to analyze test coverage — what's tested, what's not, and where the highest-risk untested code lives. Runs pytest with coverage and provides actionable analysis beyond raw numbers.
-tools: Bash, Read, Grep, Glob, Agent
 ---
 
 # Test Coverage
+
+Use the project’s coverage tooling and thresholds. Prioritize untested behavior in important paths over a generic percentage target.
 
 Analyze test coverage to find untested code and prioritize what to test next.
 

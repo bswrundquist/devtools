@@ -1,12 +1,11 @@
 ---
 name: uv-setup
 description: Use when setting up Python projects, managing dependencies, lock files, and virtual environments, structuring workspaces in monorepos, or running uv in CI and Docker.
-tools: Bash, Read, Grep, Glob, Write, Edit
 ---
 
 # uv
 
-Manage Python projects, dependencies, interpreters, and environments with uv — the only tool needed.
+Look at lockfiles, supported Python versions and project instructions before choosing a package manager. Use these examples in a uv project or for an explicitly requested migration.
 
 ## Daily commands
 
@@ -33,7 +32,7 @@ uv add --dev pytest mypy ruff
 uv run pytest -q
 ```
 
-`uv run` is the universal entry point — never activate the venv manually, never call bare `python` or `pytest`.
+Use the repository entry point or `uv run` in a uv environment.
 
 ## Dependency groups
 
@@ -119,13 +118,13 @@ jobs:
 
 ## Rules
 
-- Always commit `uv.lock` and `.python-version` — reproducibility is the whole point.
+- Follow the project policy on committing `uv.lock` and `.python-version`.
 - CI and Docker use `uv sync --frozen` — never bare `uv sync`, which may silently re-lock.
 - `uv run <cmd>` for everything; if you are typing `source .venv/bin/activate`, stop.
 - Dev tooling goes in `[dependency-groups]`, never in `[project.dependencies]`.
 - Upgrade deliberately: `uv lock --upgrade-package <name>`, then review the lock diff in the PR.
 - `uvx` for one-off tools — don't pollute the project with them.
-- No pip, no poetry, no requirements.txt; export only when a legacy consumer demands it: `uv export --format requirements-txt`.
+- Preserve the existing packaging interface and use `uv export --format requirements-txt` if required by consumers.
 - In Docker, split sync into deps-only (`--no-install-project`) then full sync to maximize layer cache hits.
 - One lock per workspace root; members never get their own.
 - Pin the uv version in CI via `setup-uv`'s `version:` input when tooling reproducibility matters.

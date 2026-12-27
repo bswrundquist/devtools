@@ -1,10 +1,11 @@
 ---
 name: pytest-write
-description: Use when writing Python unit tests, fixtures, test data, or integration tests. pytest exclusively (never unittest) — simple readable tests, real objects with fake data over mocks, parametrize to remove duplication, Faker for realistic data.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Write tests, fixtures and integration checks for a Python project that uses pytest.
 ---
 
 # Pytest
+
+Use in pytest projects. Preserve existing unittest suites and test runners unless a migration is requested.
 
 Write simple, readable tests with pytest — plain functions, real objects, fake data.
 
@@ -21,7 +22,7 @@ def test_order_total_includes_shipping() -> None:
     assert total == Decimal("17.49")
 ```
 
-Arrange, act, assert. One behavior per test; the name states the behavior. Plain functions — never `unittest.TestCase`.
+Arrange, act, assert. One behavior per test; the name states the behavior. Prefer plain functions for new pytest tests where that matches the suite.
 
 ## Fixtures
 
@@ -84,7 +85,7 @@ def test_parse_duration(raw: str, expected: timedelta) -> None:
     assert parse_duration(raw=raw) == expected
 ```
 
-Always pass `ids=` — `test_parse_duration[hours-minutes]` in failure output beats an auto-generated id.
+Use `ids=` when the generated test IDs would obscure which case failed.
 
 ## Realistic fake data
 
@@ -109,7 +110,7 @@ def test_rejects_negative_quantity() -> None:
         Item(name="book", quantity=-3)
 ```
 
-Always pass `match=` — a bare `pytest.raises(ValueError)` passes on the *wrong* ValueError. Error paths are first-class behavior; test them like happy paths.
+Check the narrowest relevant exception. Assert message text only when it is contractual. Error codes, structured fields or a smaller context block can identify the intended failure.
 
 ## When a mock IS justified
 
@@ -144,11 +145,11 @@ uv run pytest tests/api -q   # scope to a directory
 
 ## Rules
 
-- pytest exclusively — never `unittest.TestCase`, `setUp`, or `self.assertEqual`.
+- Follow the test framework and fixture conventions already in use.
 - Plain `assert`; pytest's assertion rewriting gives rich failure output for free.
 - Real objects with fake data over mocks; mock only network/clock/random/subprocess boundaries.
-- Parametrize instead of copy-pasting near-identical tests — always with `ids=`.
-- `pytest.raises` always with `match=`.
+- Parametrize similar cases where it improves readability.
+- Keep the raising statement inside a small `pytest.raises` block.
 - One behavior per test; the test name is the spec.
 - Fixtures are fully typed, return types included.
 - No logic in tests — no loops or conditionals around asserts; parametrize instead.

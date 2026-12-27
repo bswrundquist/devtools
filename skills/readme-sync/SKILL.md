@@ -1,19 +1,21 @@
 ---
 name: readme-sync
-description: Use when loose markdown files (NOTES.md, PLAN.md, ANALYSIS.md, TODO.md) have accumulated in a repo, the README is out of date or missing info that exists in scattered docs, or the user says "clean up the docs" or "consolidate markdown files".
-tools: Bash, Read, Write, Edit, Grep, Glob
+description: Consolidate loose documentation into the README on request. Protect project instructions and handoff records and separate editing from removal.
 ---
 
 # README Sync
 
-Condense accumulated loose markdown files into one clean README.md, then delete the files that were absorbed.
+Consolidate approved documentation into the README. Keep source files unless the user also approves their removal. Exclude agent instructions, handoff records, working state and project memory regardless of their filenames.
 
 ## Process
 
 1. **Discover** - Find loose markdown, excluding standard keepers:
 
    ```bash
-   find . -maxdepth 2 -name "*.md" \
+   find . -maxdepth 2 -type f -iname "*.md" \
+     -not -iname "AGENTS*.md" -not -iname "CLAUDE*.md" \
+     -not -iname "*handoff*.md" -not -iname "MEMORY*.md" \
+     -not -iname "SKILL.md" -not -path "./.*/*" \
      -not -name "README.md" -not -name "CHANGELOG.md" \
      -not -name "CONTRIBUTING.md" -not -name "LICENSE.md" \
      -not -name "CODE_OF_CONDUCT.md" -not -name "SECURITY.md" \
@@ -35,7 +37,7 @@ Condense accumulated loose markdown files into one clean README.md, then delete 
 
    | Verdict | Meaning |
    |---------|---------|
-   | Absorb | Content still true and useful — fold into README, then delete the file |
+   | Absorb | Content still true and useful — fold into README and keep the file unless removal is approved |
    | Delete | Stale, superseded, or one-off scratch — nothing worth keeping |
    | Keep | Standard file or genuinely standalone doc (ADRs, docs site pages) |
 
@@ -43,7 +45,7 @@ Condense accumulated loose markdown files into one clean README.md, then delete 
 
 6. **Rewrite the README** - Merge absorbed content into the structure below. Condense aggressively; verify every command actually works before writing it in.
 
-7. **Delete approved files** - Only files marked Absorb or Delete in the approved plan. Use `git rm` for tracked files so the deletion shows in the diff; plain `rm` otherwise. Do not commit unless asked.
+7. **Delete approved files** - Remove only files whose deletion was specifically approved. Recheck for intervening edits and preserve untracked originals in a recoverable location. Do not commit unless asked.
 
 ## Output Format
 
@@ -59,7 +61,7 @@ Present the plan before acting:
 | PLAN.md | 2025-11-02 | Delete | Auth rework shipped in v2.1 |
 | TODO.md | 2026-06-28 | Keep | Active task list, still in use |
 
-Proceed? I'll rewrite README.md, then delete the Absorb/Delete files.
+Proceed with the README edits? Separately identify any approved removals.
 ```
 
 ## README Structure
@@ -77,7 +79,7 @@ Sections that earn their place — skip any that would be empty:
 ## Rules
 
 - Show the plan and get approval before deleting anything — no exceptions.
-- Never delete a file that wasn't absorbed or explicitly marked stale in the approved plan.
+- Preserve AGENTS.md, CLAUDE.md, handoff files, project memory and instruction directories. Never infer deletion approval from approval to edit the README.
 - Never touch CHANGELOG.md, CONTRIBUTING.md, LICENSE*, CODE_OF_CONDUCT.md, SECURITY.md, or anything under `docs/`.
 - Absorb means condense, not paste — every line of the new README earns its place.
 - The code is the source of truth: when a doc contradicts it, follow the code and drop the doc's claim.

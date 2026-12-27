@@ -1,7 +1,6 @@
 ---
 name: bigquery-sql
 description: Use when writing or optimizing BigQuery SQL — partitioning and clustering choices, cost estimation and control, MERGE/dedup patterns, BQ dialect features (QUALIFY, structs, arrays), and why a query scans more than it should.
-tools: Bash, Read, Grep, Glob
 ---
 
 # BigQuery SQL
@@ -13,17 +12,16 @@ skill covers style, this covers what BigQuery does differently.
 ## Cost Before Running
 
 ```bash
-bq query --dry_run --use_legacy_sql=false 'select ... '   # bytes it WILL scan
+bq query --dry_run --use_legacy_sql=false 'select ... '   # estimated bytes processed
 ```
 
-- Dry-run anything unfamiliar; the estimate is free and exact for on-demand.
+- Use a dry run to validate unfamiliar queries and get a preliminary estimate. On clustered tables the estimate can exceed the bytes ultimately processed because blocks can be skipped at execution time. See [BigQuery cost controls](https://docs.cloud.google.com/bigquery/docs/best-practices-costs).
 - Set guardrails: `maximum_bytes_billed` on ad-hoc sessions.
 - `select *` on a columnar store scans every column — name columns, or use
   `select * except(big_json_col)`.
 - Find what's expensive: `INFORMATION_SCHEMA.JOBS_BY_PROJECT` (bytes billed
   by user/query over time), `TABLE_STORAGE` for table sizes.
-- `LIMIT` does **not** reduce scan. Preview with the free table preview or
-  `tablesample system (1 percent)`, never `select * ... limit 10`.
+- Use the table preview to examine a few records. Do not rely on `LIMIT` to control cost. It does not reduce bytes read on non-clustered tables.
 
 ## Partitioning and Clustering
 
@@ -37,13 +35,8 @@ bq query --dry_run --use_legacy_sql=false 'select ... '   # bytes it WILL scan
 - New fact tables: partition on the date you filter by + cluster on the ids
   you join/filter by, and set `require_partition_filter = true` so nobody
   full-scans by accident.
-- Partitions prune only on **direct predicates**. These defeat pruning:
-  - `where timestamp_trunc(event_ts, day) = ...` — function on the column
-  - `where dt = (select max(dt) from t)` — non-constant (use a scripting
-    variable: `declare max_dt date default (select ...);`)
-  - joining to a date dimension instead of filtering directly
-- Clustering benefits show in bytes scanned; verify with dry-run before/after
-  rather than trusting intuition.
+- Prefer a constant predicate on the partition column. Check pruning for expressions and dynamic filters instead of assuming a joined dimension or subquery will limit the scan.
+- To measure clustering benefits, compare completed, uncached jobs with equivalent inputs and filters. Check bytes processed and billed and report any other changes. A dry run alone cannot establish actual savings. See [clustered tables](https://docs.cloud.google.com/bigquery/docs/clustered-tables).
 
 ## Dialect Worth Using
 
@@ -87,19 +80,19 @@ when not matched then insert (...) values (...);
 
 ## Debugging a Slow/Expensive Query
 
-1. Dry-run: bytes scanned as expected? No → pruning is broken (see above).
+1. Compare the estimate with the intended scope. Investigate unexpected scans and confirm actual pruning from completed jobs when available.
 2. Execution details (query plan): find the stage with max slot-time.
    Repartition/shuffle-heavy stages → join on a skewed or high-cardinality
    key; aggregate before joining.
 3. Joining two big tables on a string key → consider clustering both on it.
-4. Same subquery referenced twice runs twice — CTEs are not materialized;
+4. A repeated CTE can be evaluated multiple times. If the plan shows costly reuse,
    use a temp table.
 
 ## Rules
 
-- Dry-run before running anything you haven't run today; know the bytes.
-- Every new fact table: date partition + clustering + `require_partition_filter`.
-- Never a function or subquery on the partition column in a `where`.
+- Check cost estimates before querying and state the uncertainty.
+- Choose partitioning, clustering and partition filter requirements for the workload.
+- Prefer simple, constant predicates on the partition column.
 - Never `select *` outside exploration; never `limit` as a cost control.
 - Dedup with `qualify row_number() = 1` at a stated grain.
 - MERGE conditions include the partition key.

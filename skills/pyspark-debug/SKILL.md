@@ -1,7 +1,6 @@
 ---
 name: pyspark-debug
 description: Use when a PySpark job is slow, failing, or producing wrong results — OOMs, skew, shuffle storms, spills, stuck stages. Covers reading query plans and the Spark UI, then fixing the code. Also the reference for writing efficient PySpark in the first place.
-tools: Bash, Read, Grep, Glob
 ---
 
 # PySpark Debug

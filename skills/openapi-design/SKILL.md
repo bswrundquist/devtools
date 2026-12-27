@@ -1,10 +1,11 @@
 ---
 name: openapi-design
 description: Use when designing a new REST API, writing openapi.yaml/json specifications, choosing HTTP methods and status codes, or defining reusable components and schemas.
-tools: Bash, Read, Write, Edit, Grep, Glob
 ---
 
 # OpenAPI
+
+Inspect the existing contract, error schema, clients, compatibility guarantees and version policy before proposing a new API.
 
 Design REST APIs and write OpenAPI 3.1 specifications that codegen, docs tooling, and linters can all consume.
 

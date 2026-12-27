@@ -1,12 +1,11 @@
 ---
 name: python-modern
-description: Use when writing modern Python, setting up projects with modern tooling, or configuring type hints and type checking. Covers Python 3.12+ syntax, strict mypy, ruff, src/ layout, and uv.
-tools: Bash, Read, Grep, Glob, Write, Edit
+description: Improve Python code and typing within the supported versions, dependency manager and validation tools of the current project.
 ---
 
 # Modern Python
 
-Write fully typed Python 3.12+ with modern syntax and a strict, uv-based toolchain.
+Inspect `requires-python`, CI versions, lockfiles, existing annotations and lint configuration. Use features supported by the oldest supported interpreter. The examples below illustrate a possible Python 3.12+ setup. Keep an existing 3.10 or 3.11 project compatible unless an upgrade is requested.
 
 ## 3.12+ Syntax
 
@@ -145,15 +144,9 @@ uv run mypy src
 uv run pytest -q
 ```
 
-## Rules
+## Applying the examples
 
-- Type everything: parameters, returns (`-> None` included), class attributes. `mypy --strict` must pass.
-- Functions with 2+ parameters take keyword-only params: `def f(*, a: int, b: str) -> None`. Call with keywords: `f(a=1, b="x")`.
-- `X | None` over `Optional[X]`; builtin generics over `typing.List`; PEP 695 `type` / `class C[T]` over `TypeVar`.
-- `pathlib.Path` everywhere — `os.path` is banned (ruff `PTH` enforces it).
-- Dataclasses for internal data, Pydantic at boundaries — never both for the same type.
-- `StrEnum` / `IntEnum` over bare `Enum` when values get serialized or compared to primitives.
-- `match` only for structural patterns; it is not a switch replacement for flat value checks.
-- `src/` layout always; ship a `py.typed` marker in every published package.
-- uv for everything — no pip, no poetry, no requirements.txt.
-- ruff replaces black + isort + flake8: run `ruff format` then `ruff check --fix`, in that order.
+- Follow the configured formatter and type checker. Preserve public signatures and positional callers. Use keyword-only arguments when they improve clarity and are compatible with the surrounding API.
+- On versions before 3.12, use compatible generic and type alias forms. Check runtime imports for newer standard-library features.
+- Honor the lockfile, packaging layout and dependency manager. Treat introducing a new build system, dependency or minimum Python version as a separate decision.
+- Run the project's relevant tests, lint and type checks. Where feasible, verify the oldest supported Python version.

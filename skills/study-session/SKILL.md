@@ -1,8 +1,8 @@
 ---
 name: study-session
 description: Use when the user wants to study a body of documentation — produces a clear overview of what each document covers, how they connect, what's missing or stale, and what else is worth gathering.
-tools: Bash, Read, Grep, Glob, Agent, WebFetch
-argument-hint: [paths, globs, or URLs] [--focus <topic>]
+metadata:
+  argument-hint: "[paths, globs, or URLs] [--focus <topic>]"
 ---
 
 # Study Session

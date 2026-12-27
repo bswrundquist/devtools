@@ -1,10 +1,11 @@
 ---
 name: kubernetes-debug
 description: Use when a Kubernetes workload is misbehaving — CrashLoopBackOff, ImagePullBackOff, OOMKilled, Pending pods, failing probes, services not reachable, jobs not completing. Systematic triage from symptom to root cause.
-tools: Bash, Read, Grep, Glob
 ---
 
 # Kubernetes Debug
+
+Confirm the target context, namespace and workload before inspecting them. Start with read-only diagnostics and redact sensitive values. Treat changes to live resources as separate actions.
 
 Work the ladder: pod status → describe → events → logs → exec. The answer is
 almost always in `describe` or the **previous** container's logs.
