@@ -60,6 +60,16 @@ class Installation(unittest.TestCase):
         self.assertIn("dry run", self.install("--dry-run"))
         self.assertFalse(self.home.exists())
 
+    def test_both_install_modes_ship_the_guides(self):
+        self.install()
+        dest = self.home.parent / "claude-only"
+        with redirect_stdout(io.StringIO()):
+            devtools.main(["--dest", str(dest)])
+        for guide in ("SKILLS_GUIDE.md", "SKILLS_GUIDE.html"):
+            source = (devtools._data_root() / "skills" / guide).read_bytes()
+            self.assertEqual((self.catalog / guide).read_bytes(), source)
+            self.assertEqual((dest / "skills" / guide).read_bytes(), source)
+
     def test_preserves_unrelated_files_and_settings(self):
         synced = self.claude / "skills/synced/example/SKILL.md"
         synced.parent.mkdir(parents=True)

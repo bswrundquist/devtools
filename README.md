@@ -1,6 +1,10 @@
 # devtools
 
-One versioned skill library for Codex and Claude Code. The default installation links eight general skills and 18 explicit shortcuts into both clients. Another 27 skills are available for individual projects. See the [skill guide](skills/SKILLS_GUIDE.md) for names and examples.
+One versioned skill library for Codex and Claude Code. The default installation links eight general skills and 18 explicit shortcuts into both clients. Another 27 skills are available for individual projects.
+
+**Start with the [recommended workflows](skills/SKILLS_GUIDE.md#recommended-workflows)** for building an app, checking data, preparing a release or exploring a new codebase. For a quick check of your local changes, try `$diff-review --quick` in Codex or `/diff-review --quick` in Claude Code.
+
+The [interactive guide](skills/SKILLS_GUIDE.html) has searchable prompts for all 53 skills. Download the file or open `~/agents/skills/SKILLS_GUIDE.html` after installation. It works offline and lets you switch between clients. Copy a prompt into your client when you're ready to use it.
 
 ## Install
 
@@ -57,7 +61,7 @@ This creates links under the project's `.agents/skills` and `.claude/skills`. It
 Edit the tracked files under `skills/`. For changes made in the installed library, compare and copy back only the intended files. Avoid bulk imports from a live client, which may include private or vendor-managed material.
 
 - Add a folder with a matching `name` and a focused `description` in `SKILL.md`. Keep long examples in `references/`.
-- Put the name in exactly one group in `skills/profiles.json` and update the guide. Manual skills also need `agents/openai.yaml` with `policy.allow_implicit_invocation: false`.
+- Put the name in exactly one group in `skills/profiles.json`. Update `skills/SKILLS_GUIDE.md` and add a matching example to the catalog in `skills/SKILLS_GUIDE.html`. Manual skills also need `agents/openai.yaml` with `policy.allow_implicit_invocation: false`.
 - When changing a profile, remove stale links and review old Claude overrides explicitly. Moving a file to `archive/` excludes it from new installations. Existing installations keep their copies until migrated.
 - Run the tests, build the wheel and repeat a dry run.
 

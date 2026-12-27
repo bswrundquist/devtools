@@ -1,11 +1,30 @@
+import json
 import re
 import sqlite3
 import unittest
 
-from devtools import _data_root
+from devtools import _data_root, _profiles
 
 
 class SkillExamples(unittest.TestCase):
+    def test_guide_examples_match_profiles(self):
+        root = _data_root() / "skills"
+        guide = (root / "SKILLS_GUIDE.html").read_text(encoding="utf-8")
+        catalog = json.loads(
+            guide.split('<script id="catalog" type="application/json">', 1)[1].split(
+                "</script>", 1
+            )[0]
+        )
+        groups = _profiles(root)
+        self.assertEqual(set(catalog), set(groups))
+        for group, names in groups.items():
+            self.assertEqual(set(catalog[group]), set(names))
+            for name, (goal, prompt) in catalog[group].items():
+                with self.subTest(name=name):
+                    self.assertTrue(goal.strip())
+                    self.assertTrue(prompt.strip())
+                    self.assertFalse(prompt.startswith(("$", "/")))
+
     def test_reference_links_and_names(self):
         root = _data_root() / "skills"
         for skill in root.glob("*/SKILL.md"):

@@ -226,9 +226,8 @@ def main(argv: list[str] | None = None) -> None:
         _directory(claude / "skills")
         for name in active:
             plan.tree(src / name, claude / "skills" / name)
-        plan.file(
-            claude / "skills/SKILLS_GUIDE.md", (src / "SKILLS_GUIDE.md").read_bytes()
-        )
+        for guide in ("SKILLS_GUIDE.md", "SKILLS_GUIDE.html"):
+            plan.file(claude / "skills" / guide, (src / guide).read_bytes())
     else:
         _directory(home / "agents")
         _directory(home / ".codex")

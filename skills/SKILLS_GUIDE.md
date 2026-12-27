@@ -1,5 +1,50 @@
 # Choosing a skill
 
+For an ordinary question or a small fix, describe the result you want. Name a skill when you want a particular check, deliverable or stopping point. Leave room to explore the design, then use a specific check to verify the result.
+
+The [interactive guide](SKILLS_GUIDE.html) lets you search all 53 skills, switch between Codex and Claude Code, and copy a prompt. Open the downloaded or installed HTML file in a browser. It works offline.
+
+## Recommended workflows
+
+Use the steps that fit the task. Each step is a separate request. In Codex, type `$` before the name. In Claude Code, use `/` instead. For example, `$diff-review --quick` and `/diff-review --quick` request the same focused review.
+
+| Goal | Suggested sequence | What to watch for |
+| --- | --- | --- |
+| Build an application | `plan-before-action` → `implement` → `diff-review` | Review the HTML plan and approve it before implementation. Check the resulting changes against the plan. |
+| Build a data-driven site | `data-profile` → `data-quality-checks` → Sites | Check the data's grain, missing periods and duplicate keys before building the site. |
+| Change a data pipeline | `data-contracts-check` → `data-diff` | Check downstream compatibility, then verify values by key. Unchanged totals can hide values assigned to the wrong IDs. |
+| Prepare a release | `diff-review --quick` → `deploy-check` → `commit-and-push` | Check for regressions and verify the release candidate. Use the final step only when you want to send commits upstream. Check the exact revision again if it changes. |
+| Understand a new project | `study-session` → `refactor-plan` | Map the docs and open questions. Plan a refactor only if you intend to change the code. |
+| Evaluate an AI application | `llm-evals` → `model-monitoring` | Turn failures into regression cases, then decide which signals to monitor after release. |
+
+## Six shortcuts worth remembering
+
+| When you want to… | Example in Codex |
+| --- | --- |
+| Catch a regression before committing | `$diff-review --quick Check my staged changes for bugs and data loss. Give file and line numbers.` |
+| Approve a plan before edits begin | `$plan-before-action Plan a dashboard redesign. Show the proposed changes and tests, then wait for approval.` |
+| Build an agreed change | `$implement Add a year filter that survives a page refresh. Test the URL behavior.` |
+| Inspect unfamiliar data | `$data-profile Identify the row grain, duplicate keys and missing years. Start with a small scan.` |
+| Verify a data change | `$data-diff Compare the two exports by county ID and year. Flag missing keys and reassigned values.` |
+| Check release readiness | `$deploy-check Verify this revision's build, links, mobile layout and rollback path. Stop before publishing.` |
+
+Reserve `solution-design` for substantial engineering work or a formal handoff. Use `readme-sync` for a deliberate documentation cleanup. A small fix rarely needs `implement`.
+
+## Companion tools
+
+These tools are available separately in supported clients. The devtools installer manages the shared skills below. It does not install these tools.
+
+| Tool | Good fit |
+| --- | --- |
+| Sites | Hosted sites, interactive apps and dashboards |
+| Visualize | Interactive explanations, simulations and comparisons |
+| ImageGen | Original images, illustrations and design assets |
+| Spreadsheets | Excel models, formulas and structured analysis |
+| Presentations | Editable slide decks |
+| Skill Creator | A repeatable workflow that benefits from reusable instructions |
+
+## How the library works
+
 The shared library lives in `~/agents/skills`. The hidden `~/.agents/skills` directory is Codex's personal index. Claude Code uses `~/.claude/skills`. Both indexes contain links to the same selected folders, so editing an installed file changes the shared copy.
 
 ## Available by default

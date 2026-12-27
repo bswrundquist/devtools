@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Choose a skill · devtools</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: #f6f7f4; --surface: #fff; --ink: #182b32; --soft: #51656b;
+    --line: #d9e1de; --tint: #ebf4ef; --accent: #096650; --on-accent: #fff;
+    --global: #2373ab; --manual: #098165; --project: #ba7820;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #121a1d; --surface: #192428; --ink: #e0edeb; --soft: #aec0c2;
+      --line: #33484e; --tint: #203833; --accent: #87dfc2; --on-accent: #142628;
+      --global: #70b4ed; --manual: #54c4a2; --project: #ebb461;
+    }
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, sans-serif }
+  main { max-width: 980px; padding: clamp(18px, 4vw, 46px) clamp(12px, 4vw, 36px); margin: auto }
+  p, h1, h2 { margin: 0 }
+  h1 { font-size: clamp(30px, 5vw, 42px); letter-spacing: -.045em; line-height: 1.15 }
+  h2 { font-size: 18px; letter-spacing: -.02em }
+  code, .brand { font-family: var(--mono); overflow-wrap: anywhere }
+  code { font-size: .9em }
+  .brand { font-size: 13px; font-weight: bold; color: var(--accent); margin-bottom: 8px }
+  .muted, footer, .mode, #count { color: var(--soft); font-size: 14px }
+  .intro { max-width: 69ch; margin: 10px 0 22px; color: var(--soft) }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center }
+  button, input { font: inherit; color: inherit; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) }
+  button, summary { cursor: pointer }
+  button { padding: 8px 12px; font-size: 14px; font-weight: 550 }
+  button:hover, summary:hover { background: var(--tint) }
+  button[aria-pressed=true], .copy { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
+  :focus-visible { outline: 3px solid var(--global); outline-offset: 2px }
+  .switch { display: flex; background: var(--surface); padding: 3px; border: 1px solid var(--line); border-radius: 10px }
+  .switch button { border: 0; padding: 7px 12px; border-radius: 7px }
+  .bar { display: flex; height: 7px; gap: 3px; border-radius: 6px; overflow: hidden }
+  .global { --dot: var(--global) }
+  .manual { --dot: var(--manual) }
+  .project { --dot: var(--project) }
+  .bar span, .dot { background: var(--dot) }
+  .dot { display: inline-block; height: 9px; width: 9px; border-radius: 50%; margin-right: 7px }
+  #filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 13px 0 10px }
+  #filters button { flex: 1 0 auto; font-variant-numeric: tabular-nums }
+  #filters [aria-pressed=true] .dot { background: currentColor }
+  input { width: 100%; padding: 11px 14px }
+  input::placeholder { color: var(--soft) }
+  .section-title { margin: 22px 0 9px }
+  #skills, .more { background: var(--surface); border: 1px solid var(--line); border-radius: 13px }
+  #skills details + details, .more details + details { border-top: 1px solid var(--line) }
+  summary { padding: 14px 17px; list-style: none; display: flex; align-items: center; gap: 13px }
+  summary::-webkit-details-marker { display: none }
+  summary::before { content: "›"; font-size: 21px; color: var(--soft); line-height: 1; transition: transform .12s }
+  details[open] > summary::before { transform: rotate(90deg) }
+  details:first-child > summary { border-radius: 12px 12px 0 0 }
+  details:last-child:not([open]) > summary { border-radius: 0 0 12px 12px }
+  #skills summary { font-size: 15px; display: grid; grid-template-columns: 10px minmax(190px, 27%) 1fr 110px }
+  summary code { font-weight: 650 }
+  .mode { font-size: 13px; text-align: right }
+  .example { margin: 0 16px 16px 40px; padding: 15px; border-radius: 8px; background: var(--tint) }
+  .prompt { font: 14px/1.6 var(--mono); overflow-wrap: anywhere; user-select: all }
+  .example .row { margin-top: 11px }
+  .example .muted { flex: 1 1 180px; font-size: 13px }
+  .setup { margin-top: 12px; font-size: 14px }
+  .setup code { display: block; margin-top: 4px }
+  .more { margin-top: 20px }
+  .more summary { font-weight: 620 }
+  .body { margin: 0 18px 20px 40px }
+  .body p + p { margin-top: 10px }
+  dl { display: grid; grid-template-columns: minmax(145px, 28%) 1fr; font-size: 15px; gap: 10px 18px }
+  dt { font-weight: 600 }
+  dd { margin: 0; overflow-wrap: anywhere }
+  footer { margin-top: 16px }
+  #empty { padding: 20px }
+  @media (max-width: 720px) {
+    #skills summary { grid-template-columns: 9px minmax(0,1fr) auto; gap: 4px 8px; padding: 13px 10px }
+    .goal { grid-row: 2; grid-column: 2 / -1; font-size: 14px; color: var(--soft) }
+    .mode { font-size: 12px }
+    .dot { height: 7px; width: 7px; margin-right: 4px }
+    .example { margin: 0 9px 12px; padding: 13px }
+    .body { margin: 0 15px 16px }
+    dl { grid-template-columns: minmax(0, 1fr); gap: 2px }
+    dd { margin-bottom: 10px }
+    #filters { gap: 6px }
+    #filters button { font-size: 13px; padding: 8px }
+  }
+  @media (prefers-reduced-motion: reduce) { summary::before { transition: none } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">devtools / skills</p>
+    <div class="row">
+      <h1>Choose a skill</h1>
+      <div class="switch" role="group" aria-label="Prompt format">
+        <button aria-pressed="true" data-prefix="$">Codex</button>
+        <button aria-pressed="false" data-prefix="/">Claude Code</button>
+      </div>
+    </div>
+    <p class="intro">Describe the outcome in your own words. Reach for a skill when you want a specific check, deliverable or stopping point.</p>
+  </header>
+
+  <noscript>Enable JavaScript to search the prompts, or open SKILLS_GUIDE.md for the full reference.</noscript>
+  <section id="picker" aria-label="Skill finder" hidden>
+    <div class="bar" aria-hidden="true"></div>
+    <div id="filters" role="group" aria-label="Filter by availability"></div>
+    <input id="search" type="search" aria-label="Search all skills and examples" placeholder="Search all skills by name or task…">
+    <div class="row section-title">
+      <h2 id="heading">Six to remember</h2>
+      <span id="count" role="status"></span>
+    </div>
+    <div id="skills"></div>
+  </section>
+
+  <div class="more">
+    <details id="workflows">
+      <summary>Recommended workflows</summary>
+      <div class="body">
+        <p class="muted">Choose the steps you need. Each is a separate request. Use the search box above for a prompt.</p>
+        <dl>
+          <dt>Build an application</dt><dd><code>plan-before-action</code> → approve the plan → <code>implement</code> → <code>diff-review</code></dd>
+          <dt>Build a data-driven site</dt><dd><code>data-profile</code> → <code>data-quality-checks</code> → Sites</dd>
+          <dt>Change a pipeline</dt><dd><code>data-contracts-check</code> → <code>data-diff</code></dd>
+          <dt>Prepare a release</dt><dd><code>diff-review --quick</code> → <code>deploy-check</code> → <code>commit-and-push</code> when ready to send commits upstream</dd>
+          <dt>Learn a codebase</dt><dd><code>study-session</code> → <code>refactor-plan</code> if a refactor is needed</dd>
+          <dt>Evaluate an AI application</dt><dd><code>llm-evals</code> → <code>model-monitoring</code></dd>
+        </dl>
+        <p>Save <code>solution-design</code> for formal handoffs and <code>readme-sync</code> for deliberate documentation cleanup. A small fix rarely needs <code>implement</code>.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Companion tools</summary>
+      <div class="body">
+        <p class="muted">Available separately in supported clients. These tools are outside the devtools catalog.</p>
+        <dl>
+          <dt>Sites</dt><dd>Build a hosted dashboard, website or application.</dd>
+          <dt>Visualize</dt><dd>Explore an idea with a simulation or an interactive comparison.</dd>
+          <dt>ImageGen</dt><dd>Create illustrations, original images and design assets.</dd>
+          <dt>Spreadsheets</dt><dd>Build Excel models, work with formulas and analyze tables.</dd>
+          <dt>Presentations</dt><dd>Prepare an editable slide deck.</dd>
+          <dt>Skill Creator</dt><dd>Turn a recurring task into reusable instructions.</dd>
+        </dl>
+      </div>
+    </details>
+    <details>
+      <summary>How activation works</summary>
+      <div class="body">
+        <p><strong>Automatic.</strong> The client can select the skill when it fits your request. You can also name it.</p>
+        <p><strong>By name.</strong> Type <code>$</code> in Codex or <code>/</code> in Claude Code and choose the shortcut.</p>
+        <p><strong>Project only.</strong> Link the skill to a workspace after installing the shared library. Each example includes a preview command. The standalone Claude installation contains only the personal skills.</p>
+      </div>
+    </details>
+  </div>
+  <footer>Copy a prompt into your client and adapt it to your project. This offline guide never runs commands.</footer>
+</main>
+<script id="catalog" type="application/json">
+{
+  "global": {
+    "data-contracts-check": ["Check schema compatibility", "Would making county_id nullable break downstream reports? Check the consumers."],
+    "data-profile": ["Find gaps and duplicate keys in new data", "Identify the row grain, duplicate keys, missing years and geographic gaps in this dataset. Start with a small scan."],
+    "data-quality-checks": ["Design checks for data quality", "Turn the issues you found into tests. Separate errors that should stop a release from warnings."],
+    "diff-review": ["Catch a regression before committing", "--quick Check my staged changes for regressions, data loss or security problems. Give file and line numbers."],
+    "issue-comment": ["Draft a concise tracker comment", "Draft a short update for this issue with the finding, evidence and next step. Leave it unposted."],
+    "llm-evals": ["Turn model failures into regression tests", "Turn these five bad model responses into regression cases with measurable pass criteria."],
+    "model-monitoring": ["Plan drift and performance monitoring", "Which alerts would catch a failing model before labels arrive? Include a first diagnostic step."],
+    "pr-review": ["Review a pull request", "--quick Review PR #42 for high-confidence bugs. Keep the findings here."]
+  },
+  "manual": {
+    "commit": ["Commit selected changes locally", "Commit the filter fix and its tests locally. Keep unrelated changes out of the commit."],
+    "commit-and-push": ["Commit changes and send them upstream", "Commit only the filter fix and its tests. Check the outgoing commits and push to this branch’s upstream."],
+    "data-diff": ["Check that values stayed with the right IDs", "Compare the old and new exports by county ID and year. Find missing keys and values assigned to the wrong county."],
+    "dependency-audit": ["Review dependency health and licenses", "Check our dependency versions and licenses. Verify possible unused packages before suggesting removals."],
+    "deploy-check": ["Check a release before publishing", "Check this revision for release. Verify the build, links, mobile layout and rollback path. Stop before publishing."],
+    "implement": ["Build an agreed change and run tests", "Add a year filter that survives a page refresh. Use the existing UI patterns and test the URL behavior."],
+    "issue-create": ["Prepare a new tracker issue", "Draft a ticket for the broken CSV export. Check for duplicates and include acceptance criteria. Leave it unfiled."],
+    "issue-summary": ["Summarize a ticket for decision makers", "Summarize issue #42 in plain English. What decision is needed and what remains unknown?"],
+    "plan-before-action": ["Review an HTML plan before edits begin", "Plan a redesign of this dashboard. Show me the proposed changes and how you’ll test them, then wait for approval."],
+    "pr-comments-resolve": ["Triage reviewer comments without editing", "Triage the comments on PR #42. Tell me what needs fixing, what is stale and what needs a reply. Leave threads open."],
+    "pr-comments-respond": ["Draft replies to review comments", "Draft replies for PR #42. Verify each claimed fix against the branch and leave the drafts here."],
+    "pr-create": ["Draft or open a pull request", "Draft a PR for this branch using the repo template. Include actual test results. Don’t open it yet."],
+    "pr-fix": ["Apply requested review fixes", "Fix the verified blocking findings from the review above. Run tests and keep the changes local."],
+    "push": ["Verify the destination and push commits", "Check the remote and outgoing commits, then push the current branch to its upstream."],
+    "readme-sync": ["Consolidate loose documentation", "Propose which setup notes belong in the README. Keep all originals and wait for approval before editing."],
+    "refactor-plan": ["Plan a refactor that preserves behavior", "Plan how to split this module while preserving its public API. Identify characterization tests first."],
+    "solution-design": ["Write a formal solution design", "Write a handoff-ready HTML design for moving this dashboard to a shared data service."],
+    "study-session": ["Make sense of a project’s documentation", "Read the project docs. Explain how the pipeline works, which claims conflict and what I should read first."]
+  },
+  "project": {
+    "airflow-write": ["Build DAGs and troubleshoot scheduling", "Review this DAG for missed schedules, unsafe retries and backfills that could duplicate rows."],
+    "alembic-migrate": ["Plan and check schema migrations", "Check the revision graph and draft a reversible migration for this column. Do not apply it."],
+    "altair-plot": ["Create interactive Vega-Altair charts", "Build an interactive spending chart by agency and year. Export an offline HTML file and test it without networking."],
+    "bigquery-sql": ["Estimate scan costs and tune BigQuery SQL", "Estimate the scan for this query. Check partition pruning and explain how to measure actual savings."],
+    "dbt-write": ["Build dbt models and tests", "Add tests for missing and duplicate keys to the affected dbt model. Follow the existing adapter conventions."],
+    "docker-build": ["Build images and diagnose containers", "Reproduce the image build failure and verify the smallest fix locally. Don’t push an image."],
+    "github-actions-write": ["Write or repair GitHub Actions", "Find why tests run twice on pull requests. Propose a minimal workflow fix that keeps required checks."],
+    "gitlab-ci-write": ["Design GitLab CI jobs", "Check this pipeline against our runner permissions. Identify which jobs would block a release."],
+    "kubernetes-debug": ["Diagnose Kubernetes failures", "Verify the intended cluster and namespace, then diagnose why this workload is restarting. Use read-only checks."],
+    "logging-setup": ["Set up application logging", "Add request IDs to the existing logs and test that sensitive fields stay redacted."],
+    "makefile-write": ["Write and debug Make targets", "Add a test target using the current test runner and preserve the default goal."],
+    "matplotlib-plot": ["Produce static Python figures", "Make a publication-ready trend chart with labeled units. Export SVG and PNG and check both."],
+    "openapi-design": ["Design an API contract", "Draft a backward-compatible filter for this endpoint using the existing error and pagination conventions."],
+    "pipeline-status": ["Inspect running jobs and alerts", "Check the latest run and flag missing, stalled or late stages. Keep this read-only."],
+    "pipeline-triage": ["Isolate a failed pipeline stage", "Trace the first failed task, identify affected outputs and tell me if a retry would duplicate data."],
+    "polars-write": ["Build efficient Polars transformations", "Find the expensive part of this transformation. Verify the optimized result against the original by key."],
+    "pre-commit-setup": ["Configure local validation hooks", "Compare local checks with CI and suggest a small set of fast hooks using existing tooling."],
+    "pydantic-model": ["Implement Pydantic validation and settings", "Validate this input using our installed Pydantic version. Preserve the existing serialized response."],
+    "pyspark-debug": ["Find Spark bottlenecks and incorrect results", "Use this execution plan to explain the slowest stage and check for skew before changing configuration."],
+    "pytest-write": ["Write Python tests", "Add regression tests for empty results, duplicate county IDs and missing years."],
+    "python-modern": ["Improve Python code and typing", "Simplify this module while preserving public signatures and support for the oldest Python version in CI."],
+    "sql-write": ["Write and optimize SQL", "Explain why this join multiplies rows and fix it using the project’s SQL dialect."],
+    "terraform-write": ["Review Terraform changes", "Check this plan for replacements, deletions and unexpected scope. Leave the infrastructure unchanged."],
+    "test-coverage": ["Find untested paths that matter", "Which untested error paths are most likely to cause a release regression? Rank them by impact."],
+    "typer-cli": ["Build a Typer command-line interface", "Add a dry-run flag to this Typer command and test the help text, exit code and absence of side effects."],
+    "uv-setup": ["Manage Python environments with uv", "Check whether the lockfile matches this project and reproduce its test environment without changing versions."],
+    "vertex-pipelines-write": ["Build Vertex AI pipelines", "Review this pipeline for stale cached artifacts, incompatible component inputs and unnecessary reruns."]
+  }
+}
+</script>
+<script>
+  const catalog = JSON.parse(document.querySelector('#catalog').textContent);
+  const picks = ['diff-review', 'plan-before-action', 'implement', 'data-profile', 'data-diff', 'deploy-check'];
+  const labels = {picks: 'Six to remember', global: 'Automatic', manual: 'By name', project: 'Project only', all: 'All skills'};
+  const skills = Object.entries(catalog).flatMap(([group, items]) =>
+    Object.entries(items).map(([name, [goal, prompt]]) => ({name, group, goal, prompt}))
+  );
+  const search = document.querySelector('#search');
+  const list = document.querySelector('#skills');
+  const filters = document.querySelector('#filters');
+  let selected = 'picks';
+  let prefix = '$';
+
+  function node(tag, text = '', style = '') {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    el.className = style;
+    return el;
+  }
+
+  function setFormat(value) {
+    prefix = value;
+    document.querySelectorAll('[data-prefix]').forEach(button => {
+      button.setAttribute('aria-pressed', button.dataset.prefix === prefix);
+    });
+    for (const item of list.querySelectorAll('details')) {
+      const command = item.querySelector('summary code');
+      const prompt = item.querySelector('.prompt');
+      command.textContent = prefix + command.textContent.slice(1);
+      prompt.textContent = prefix + prompt.textContent.slice(1);
+      item.querySelector('.copy').textContent = 'Copy prompt';
+    }
+  }
+
+  async function copyPrompt(button, prompt) {
+    try {
+      await navigator.clipboard.writeText(prompt.textContent);
+      button.textContent = 'Copied';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Press ⌘C or Ctrl+C';
+    }
+    setTimeout(() => { button.textContent = 'Copy prompt'; }, 2500);
+  }
+
+  function skillRow({name, group, goal, prompt}, expanded) {
+    const item = node('details');
+    item.open = expanded;
+    const summary = node('summary');
+    const mode = node('span', labels[group], 'mode');
+    mode.prepend(node('i', '', 'dot ' + group));
+    const suffix = prompt.startsWith('--quick ') ? ' --quick' : '';
+    summary.append(node('code', prefix + name + suffix), node('span', goal, 'goal'), mode);
+
+    const example = node('div', '', 'example');
+    const text = node('p', prefix + name + ' ' + prompt, 'prompt');
+    const button = node('button', 'Copy prompt', 'copy');
+    button.setAttribute('aria-live', 'polite');
+    button.onclick = () => copyPrompt(button, text);
+    const controls = node('div', '', 'row');
+    const hint = {
+      global: 'Your client can select this skill automatically.',
+      manual: 'Invoke this shortcut by name.',
+      project: 'Use inside a project with this skill linked.'
+    };
+    if (name === 'push' || name === 'commit-and-push') {
+      hint.manual = 'This request sends commits to the remote.';
+    }
+    if (suffix) hint.global = 'Omit --quick for a full review.';
+    controls.append(node('span', hint[group], 'muted'), button);
+    example.append(text, controls);
+    if (group === 'project') {
+      const setup = node('p', 'Preview from a devtools checkout. Replace the path, then omit --dry-run to apply.', 'setup');
+      setup.append(node('code', 'uv run devtools --project /path/to/project --skill ' + name + ' --dry-run'));
+      example.append(setup);
+    }
+    item.append(summary, example);
+    return item;
+  }
+
+  function render() {
+    const query = search.value.trim().toLowerCase().replace(/^[$/]/, '');
+    let results;
+    if (query) {
+      const terms = query.split(/\s+/);
+      results = skills.filter(({name, goal, prompt}) => {
+        const text = [name, name.replaceAll('-', ' '), goal, prompt].join(' ').toLowerCase();
+        return terms.every(term => text.includes(term));
+      });
+    } else if (selected === 'picks') {
+      results = picks.map(name => skills.find(skill => skill.name === name));
+    } else {
+      results = skills.filter(skill => selected === 'all' || skill.group === selected);
+    }
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', !query && selected === button.dataset.group);
+    }
+    document.querySelector('#heading').textContent = query ? 'Search results' : labels[selected];
+    document.querySelector('#count').textContent = results.length + ' of ' + skills.length + ' skills';
+    const expandFirst = results.length === 1 || (!query && selected === 'picks');
+    list.replaceChildren(...results.map((skill, i) => skillRow(skill, i === 0 && expandFirst)));
+    if (!results.length) {
+      const empty = node('p', 'No matching skills. Try “release”, “Python” or “data”. ');
+      empty.id = 'empty';
+      const clear = node('button', 'Clear search');
+      clear.onclick = () => { search.value = ''; render(); search.focus(); };
+      empty.append(clear);
+      list.append(empty);
+    }
+  }
+
+  for (const [group, label] of Object.entries(labels)) {
+    const button = node('button', group === 'picks' ? 'Top picks' : label);
+    if (group in catalog) {
+      const size = Object.keys(catalog[group]).length;
+      const segment = node('span', '', group);
+      segment.style.flexGrow = size;
+      document.querySelector('.bar').append(segment);
+      button.prepend(node('i', '', 'dot ' + group));
+      button.append(' ' + size);
+    } else if (group === 'all') {
+      button.append(' ' + skills.length);
+    }
+    button.dataset.group = group;
+    button.onclick = () => { selected = group; search.value = ''; render(); };
+    filters.append(button);
+  }
+  document.querySelectorAll('[data-prefix]').forEach(button => {
+    button.onclick = () => setFormat(button.dataset.prefix);
+  });
+  search.oninput = render;
+  render();
+  document.querySelector('#picker').hidden = false;
+</script>
+</body>
+</html>
