@@ -30,7 +30,7 @@ Omit `--dry-run` to apply. To try an isolated installation, replace `"$HOME"` wi
 | `~/.claude/skills` | Claude links to the same set. Synced skills stay in Claude. |
 | `~/.claude/settings.json` | Adds missing manual entries to [skillOverrides](https://code.claude.com/docs/en/skills) as `user-invocable-only`. Keeps existing overrides and unrelated settings. |
 | `~/.claude/agents` | Copies the five agent definitions. |
-| `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md` | Starter guidance, including a preference for descriptive project names. Existing instruction files stay untouched. |
+| `~/.codex/AGENTS.md` and `~/.claude/CLAUDE.md` | Starter guidance for descriptive project names and distinct visual designs. Existing instruction files stay untouched. |
 
 The installer reports differing regular files. Review them before using `--force` to refresh the installed copies. That option preserves existing instruction files, Claude overrides and unrelated skills. No command prunes retired files or replaces an existing link with a different destination.
 
@@ -41,7 +41,7 @@ The installer reports differing regular files. Review them before using `--force
 1. Run a dry run in a temporary home to see the new files. Back up the current indexes, settings, instructions and any edited skills outside the discovery folders.
 2. If `~/.agents/skills` is a blanket symlink, inspect it with `readlink`. Move the **link itself** aside without a trailing slash. Leave its target intact.
 3. Compare the old personal copies with the repository. Move the old managed folders, including retired variants and any duplicates under `~/.codex/skills`, to the backup. Keep unrelated personal entries, provider-managed files and Claude's `synced` directory in place.
-4. Install the shared library. Review any skipped files or explicit override conflicts. If desired, merge the [project naming preference](templates/user/AGENTS.md) into existing instructions by hand.
+4. Install the shared library. Review any skipped files or explicit override conflicts. For existing installations, manually merge the Project names and Creative independence sections from the [Codex template](templates/user/AGENTS.md) or [Claude template](templates/user/CLAUDE.md) into the corresponding instruction file.
 5. Open fresh sessions and check the picker. Try `$plan-before-action` or `/plan-before-action`, and a quick review with `$diff-review --quick` or `/diff-review --quick`.
 
 To roll back, remove only the links installed by this version after confirming their destinations, restore the saved folders and merge back the previous settings. Keep later edits and unrelated files. Do not point the entire Codex index at Claude's directory.
